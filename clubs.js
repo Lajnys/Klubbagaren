@@ -155,7 +155,7 @@ function makeClub(k) {
   else if (k.t >= 6 && TW[o]?.length) lm = T(TW[o], 8);
   else {
     const G0 = [[o + ' kyrka', 'church', 'Klockorna hörs ända till planen.'], ['Bygdegården i ' + o, 'redtown', 'Årsmöten, bingo och guldfester.'], ['Mataffären i ' + o, 'grocery', 'Här snackas det match vid kassan.'], ['Torget i ' + o, 'square', 'Marknad, midsommar och matchsnack.'], ['Badplatsen', 'beach', 'Ortens bästa häng i juli.'], ['Motionsspåret', 'trail', 'Elljus, tallbarr och backträning.']];
-    const loc = SMALL[o] || (TW[o]?.length ? TW[o].slice(0, 3) : [G0[0], G0[1], G0[2 + h % 4]]), far = TW[DTOWN[k.r]].filter(x => !loc.some(y => y[0] === x[0])); lm = T([...loc, ...far], k.r === 'Örebro län' ? 10 : 8);
+    const loc = SMALL[o] || (TW[o]?.length ? TW[o].slice(0, 3) : [G0[0], G0[1], G0[2 + h % 4]]), far = TW[DTOWN[k.r]].filter(x => !loc.some(y => y[0] === x[0])); if (o === 'Axberg') { const i = far.findIndex(x => x[0] === 'Tysslingen'); if (i >= 0) far[i] = ['Kvinnersta kalkbrott', 'kalkbrott', 'Branta kalkväggar, blågrönt vatten och modiga hopp.']; } lm = T([...loc, ...far], k.r === 'Örebro län' ? 10 : 8);
   }
   return { id: k.id, n: k.n, s: kort_(k.n), city: o, reg: k.r, c: k.c, a: f[0], b: f[1], pat: f[2] || ['halv', 'hel', 'rand'][h % 3], arena: ARENA[k.n] || o + (se ? ' IP' : ' Stadion'), krog: 'Krogen i ' + o, fik: 'Fiket i ' + o, sites: ['Skogen vid ' + o, 'Grustaget', 'Mekaniska verkstaden'], lm, lmT: LMT(lm.length), t: k.t, u: k.u };
 }

@@ -70,7 +70,7 @@ function sync(all) { // håller kartan lika med spelets läge. all = klubb att v
   if (!match) putArena(all ? 9 : G.S.arena, c.a, c.b);
   for (const id in POS) {
     if (id === 'arena') continue; const li = id[0] === 'l' && id.length > 1 ? +id.slice(1) : -1, ex = li < c.lm.length && !gomd(c, id);
-    const l = all ? (ex ? 5 : 0) : ex ? G.lvl(id) : 0, op = all || !ex ? false : G.open(id), con = !all && G.S.con.some(x => x.id === id), k = c.id + '|' + l + '|' + op + '|' + con + '|' + ex, e = ent[id] ||= {};
+    const l = all ? (ex ? 5 : 0) : ex ? G.lvl(id) : 0, op = all || !ex ? false : G.open(id), con = !all && G.S.con.some(x => x.id === id), k = c.id + '|' + l + '|' + op + '|' + con + '|' + ex, e = ent[id] ||= {}; if (id === 'holm') POS.holm = [31, l && typeof locOf !== 'undefined' && locOf(c, id)?.[1] === 'holmen' ? 46.6 : 50.5]; // Stora Holmen ligger ute i ån
     if (e.k === k) continue; const grew = e.k && !all && e.k.split('|')[0] === c.id && +e.k.split('|')[1] < l; e.k = k; E.drop(e.m); E.drop(e.x); e.m = e.x = null; if (!ex) continue;
     const [x, z] = POS[id], r = RAD(id); if (l) { e.m = E.mesh(bld(id, c, l), { x, z, r: x < -25 ? .35 : x > 25 ? -.2 : 0, sy: 1 }); if (grew) pop(e.m); } else e.m = E.mesh(lotGeo(r, op), { x, z });
     if (con) e.x = E.mesh(scaffold(r, l ? 4 : 2.500), { x, z });

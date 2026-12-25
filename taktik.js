@@ -12,6 +12,7 @@ const LINKS = {}; for (const k in FORMS) { // bara närmaste grannar: ingen linj
   const o = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])), X = (a, b, c, d) => o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
   P.forEach((a, i) => P.forEach((b, j) => { if (j > i && D(a, b) < 172 && !P.some((p, n) => n !== i && n !== j && seg(p, a, b) < 34)) C.push([D(a, b), i, j]); }));
   for (const [d, i, j] of C) if (!C.some(([e, a, b]) => e < d + .5 && X(P[i], P[j], P[a], P[b]))) L.push([i, j]); // korsar två lika långa varandra försvinner båda, så att kanterna blir lika
+  P.forEach((p, j) => { if (j && formPos(k)[j][1] < .3 && !L.some(([a, b]) => !a && b === j)) L.push([0, j]); }); // målvakten har band med alla backar
   LINKS[k] = L;
 }
 const bas7 = { str: G.str, tune: G.tune, match: G.match, goal: G.goal, put: G.put, endMatch: G.endMatch, newSeason: G.newSeason, migrate: G.migrate, fresh: G.fresh, cards: G.cards };
