@@ -1,6 +1,6 @@
 // Matchen före, under och efter. Bygger ut reglerna i data.js. Ingen DOM här.
 // Förberett men avstängt: ork (0-100) och form (-3 till 3) sparas per spelare och räknas in i eff() när ORKFORM är true.
-const ORKFORM = false;
+const ORKFORM = false, XGM = { P: .76, F: .2, O: .36, X: .76 };
 const PLANS = {
   std: { n: 'Vanligt spel', a: 1, c: 1, b: 0, t: 'Inga särskilda order.' },
   press: { n: 'Hög press', a: 1.14, c: 1.07, b: 5, t: 'Fler lägen, men fler kort och skador, och luckor efter 70 minuter.' },
@@ -54,7 +54,7 @@ Object.assign(G, {
   // ---- Före ----
   match(tac = G.S.tac ?? 1) {
     const S = G.S, n = G.next(), c = CK(n.k), rep = S.rep[n.opp.n]; n.db = derbyOf(G.club.id, n.opp.n); n.mx = Math.min(n.x, S.tier + 3); const lu = G.lineup(c);
-    const m = { ...n, c, lu, tac, rep, form: S.form, plan: S.plan === 'mark' && !rep ? 'std' : S.plan || 'std', op: n.opp.st * (S.nx?.n === n.opp.n ? 1 + S.nx.k : 1), cheer: 0, talk: 0, g: [0, 0], min: 0, ev: [], rd: [0, 0], subs: 0, fresh: 0, used: lu.filter(x => x.p).map(x => x.p.id), gone: [], sc: [], sh: [0, 0], so: [0, 0], hq: [], hurts: [], mos: 0, dA: 1, dC: 1, qd: 0 };
+    const m = { ...n, c, lu, tac, rep, form: S.form, plan: S.plan === 'mark' && !rep ? 'std' : S.plan || 'std', op: n.opp.st * (S.nx?.n === n.opp.n ? 1 + S.nx.k : 1), cheer: 0, talk: 0, g: [0, 0], min: 0, ev: [], rd: [0, 0], subs: 0, fresh: 0, used: lu.filter(x => x.p).map(x => x.p.id), gone: [], sc: [], sh: [0, 0], so: [0, 0], xg: [0, 0], sl: [], bz: (R() - .5) * 8, hq: [], hurts: [], mos: 0, dA: 1, dC: 1, qd: 0 };
     m.att = n.db && n.home && !n.neu ? Math.min(CAP[S.arena - 1], Math.round(S.sup * 1.25)) : G.crowd(n); G.tune(m); return m;
   },
   tune(m) { // räknar om styrka och lägen efter byten, formation och plan
@@ -64,18 +64,22 @@ Object.assign(G, {
   // ---- Under ----
   minute(m) {
     G.cards(m); G.hurt(m); const S = G.S, a = m.me * .87 ** m.rd[0] * (1 + (m.home && !m.neu ? .05 + .01 * S.staff.klack + (m.hem || 0) : 0) + m.cheer * (m.db ? .16 : .12) + m.talk + m.mid + (m.min > 65 ? m.ko : 0)), b = m.op * .87 ** m.rd[1], T = [[.72, .68], [1, 1], [1.38, 1.36]][m.tac], q = (a / b) ** (m.db ? 1.45 : 1.7);
-    let e = null; if (R() < .062 * q * T[0] * m.at * m.dA) e = { s: 0, g: R() < .3 }; else if (R() < .062 / q * T[1] * m.cn * m.dC * (m.plan === 'press' && m.min > 70 ? 1.12 : 1)) e = { s: 1, g: R() < .3 }; if (!e) return null;
+    let e = null; if (R() < .062 * q * T[0] * m.at * m.dA) e = { s: 0 }; else if (R() < .062 / q * T[1] * m.cn * m.dC * (m.plan === 'press' && m.min > 70 ? 1.12 : 1)) e = { s: 1 }; if (!e) return null;
     // En del lägen blir avgörande lägen: straff, frispark, friläge, eller straff emot
-    if (!e.s && m.mos < 4 && R() < .3) { const z = R(); e.mo = z < .14 ? 'P' : z < .46 ? 'F' : 'O'; e.g = R() < { P: .76, F: .2, O: .36 }[e.mo]; m.mos++; } else if (e.s && R() < .07) { e.mo = 'X'; e.g = R() < .72; }
-    e.i = e.s ? G.wpick((m.plan === 'mark' ? [18, 26, 20, 16, 12] : [36, 25, 17, 13, 9]).map((w, j) => m.oo?.[10 - j] ? 0 : w)) : G.shooter(m, e.mo); if (!e.s && !e.mo) { const p = m.lu[e.i].p; if (p) e.g = R() < .3 * clamp(.5 + .45 * G.a(p, 'st') / Math.max(1, p.sk), .8, 1.2); } m.sh[e.s]++; if (e.g || R() < .4) m.so[e.s]++; return e;
+    if (!e.s && m.mos < 4 && R() < (m.fast ? .42 : .3)) { const z = R(); e.mo = z < .14 ? 'P' : z < (m.fast ? .6 : .46) ? 'F' : 'O'; e.g = R() < { P: .76, F: .2, O: .36 }[e.mo]; m.mos++; } else if (e.s && R() < .07) { e.mo = 'X'; e.g = R() < .72; }
+    e.i = e.s ? G.wpick((m.plan === 'mark' ? [18, 26, 20, 16, 12] : [36, 25, 17, 13, 9]).map((w, j) => m.oo?.[10 - j] ? 0 : w)) : G.shooter(m, e.mo); e.x = XGM[e.mo] || .3 * (.25 + 1.5 * R()); if (!e.mo) { const p = !e.s && m.lu[e.i].p; e.g = R() < e.x * (p ? clamp(.5 + .45 * G.a(p, 'st') / Math.max(1, p.sk), .8, 1.2) : 1); } G.shotx(m, e); m.sh[e.s]++; if (e.g || R() < .4) { m.so[e.s]++; m.sl[m.sl.length - 1].o = 1; } return e;
   },
   wpick(w) { let x = R() * w.reduce((a, b) => a + b, 0), i = 0; while ((x -= w[i]) > 0 && i < w.length - 1) i++; return i; },
   shooter(m, mo) { if (mo === 'P' || mo === 'F') { const x = G.role(mo === 'P' ? 'p' : 'f', m.lu); if (x) return m.lu.indexOf(x); } return G.wpick(m.lu.map(x => x.out ? 0 : { MV: 0, MB: .5, HB: .7, VB: .7, CDM: 1.2, CM: 1.9, CAM: 3.2, HM: 2.4, VM: 2.4, HY: 4, VY: 4, ST: 5.5 }[x.sp] * (x.p && { HY: 'V', VY: 'H' }[x.sp] === x.p.ft ? 1.15 : 1))); },
-  goal(m, e) { m.g[e.s]++; const x = m.lu[e.i]; m.sc.push(e.s ? { s: 1, min: m.min, j: e.i, n: G.sname(m.opp.n, e.i), mo: e.mo } : { s: 0, min: m.min, id: x.p?.id, n: x.p ? x.p.n : 'En junior', mo: e.mo }); },
+  // xG: hur ofta ett sådant läge blir mål för en vanlig skytt. m.sl är alla skott i matchen
+  shotx(m, e) { m.xg[e.s] += e.x; m.sl.push({ s: e.s, min: m.min, x: e.x, id: e.s ? 0 : m.lu[e.i]?.p?.id }); },
+  // Chansen till vinst, oavgjort och förlust med de lägen som skapades
+  xres(m) { const D = [0, 1].map(s => m.sl.filter(q => q.s === s).reduce((d, q) => { const o = Array(d.length + 1).fill(0); d.forEach((v, i) => { o[i] += v * (1 - q.x); o[i + 1] += v * q.x; }); return o; }, [1])); let w = 0, l = 0; D[0].forEach((a, i) => D[1].forEach((b, j) => { if (i > j) w += a * b; else if (j > i) l += a * b; })); return [w, 1 - w - l, l]; },
+  goal(m, e) { m.g[e.s]++; for (let i = m.sl.length - 1; i >= 0; i--) if (m.sl[i].s === e.s) { m.sl[i].g = 1; if (!m.sl[i].o) { m.sl[i].o = 1; m.so[e.s]++; } break; } const x = m.lu[e.i]; m.sc.push(e.s ? { s: 1, min: m.min, j: e.i, n: G.sname(m.opp.n, e.i), mo: e.mo } : { s: 0, min: m.min, id: x.p?.id, n: x.p ? x.p.n : 'En junior', mo: e.mo }); },
   // Kort. Målvakten slipper. Två gula i samma match blir rött, och laget spelar vidare med en man mindre.
   cards(m) {
     const k = m.db ? 1.6 : 1; for (const s of [0, 1]) {
-      const kk = k * (!s && m.plan === 'press' ? 1.35 : 1), y = R() < .0125 * kk, r = !y && R() < .0007 * kk; if (!y && !r || m.rd[s] > 2) continue;
+      const kk = k * (!s && m.plan === 'press' ? 1.35 : 1) * (!s && m.lugn ? .45 : 1), y = R() < .0125 * kk, r = !y && R() < .0007 * kk; if (!y && !r || m.rd[s] > 2) continue;
       const i = pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 3, 4, 5, 6]), x = s ? null : m.lu[i], p = x?.p, key = s ? 'o' + i : p ? p.id : 'j' + i; if (x?.out || s && m.oo?.[i]) continue; const was = m.ev.filter(e => e.key === key); if (was.some(e => e.t !== 'y') || was.length && R() < .7) continue;
       const t = r ? 'r' : was.length ? 'yr' : 'y'; if (t !== 'y') { m.rd[s]++; if (x) x.out = 1; else if (m.oo) m.oo[i] = 1; } m.ev.push({ min: m.min, s, i, t, key, id: p?.id, n: s ? m.ox?.[i].p.n || m.opp.n : p ? p.n : 'En junior' });
     }
@@ -83,7 +87,8 @@ Object.assign(G, {
   hurt(m) { const S = G.S; if (m.hq.length || R() > .004 * { v: .6, n: 1, h: 1.5 }[S.tr || 'n'] * (m.plan === 'press' ? 1.25 : 1) * (m.db ? 1.2 : 1) * (1 - .05 * G.lvl('rehab'))) return; const i = ri(1, 10); if (m.lu[i].out || !m.lu[i].p) return; m.hq.push(i); },
   injure(m, i) { const S = G.S, p = m.lu[i].p, z = R(), d = Math.max(1, Math.round((z < .6 ? ri(1, 3) : z < .88 ? ri(4, 6) : ri(7, 11)) * (1 - .1 * (S.staff.fys || 0)) * (1 - .05 * G.lvl('rehab')))), h = { id: p.id, n: p.n, d, w: pick(HURTS) }; m.hurts.push(h); m.gone.push(p.id); return h; },
   bench: m => G.S.pl.filter(p => G.free(p, m.c) && !m.gone.includes(p.id) && !m.lu.some(x => x.p === p)).sort((a, b) => b.sk - a.sk),
-  sub(m, i, p) { if (m.subs >= 5 || m.lu[i].out && !m.lu[i].hurt) return false; const o = m.lu[i]; if (o.p && !m.gone.includes(o.p.id)) m.gone.push(o.p.id); m.lu[i] = p ? { pos: o.pos, sp: o.sp, p, v: G.vOf(p, o.sp), ft: G.fit(p, o.sp), ...(G.fam(p, o.sp) < .88 ? { off: 1 } : {}) } : { pos: o.pos, sp: o.sp, v: G.jr(), jr: 1 }; m.subs++; if (p) { m.used.push(p.id); if (m.min >= 60) m.fresh++; } G.tune(m); return true; },
+  sub(m, i, p) { if (m.subs >= 5 || m.lu[i].out && !m.lu[i].hurt) return false; const o = m.lu[i]; if (o.p && !m.gone.includes(o.p.id)) m.gone.push(o.p.id); m.lu[i] = p ? G.inh(o, p) : { pos: o.pos, sp: o.sp, v: G.jr(), jr: 1 }; m.subs++; if (p) { m.used.push(p.id); if (m.min >= 60) m.fresh++; } G.tune(m); return true; },
+  inh: (o, p) => ({ pos: o.pos, sp: o.sp, p, v: G.vOf(p, o.sp), ft: G.fit(p, o.sp), ...(G.fam(p, o.sp) < .88 ? { off: 1 } : {}) }),
   noSub(m, i) { if (!m.lu[i].out) { m.lu[i].out = 1; m.rd[0]++; } },
   autoSub(m, i) { const b = G.bench(m).sort((a, c) => G.vOf(c, m.lu[i].sp) - G.vOf(a, m.lu[i].sp))[0]; if (!G.sub(m, i, b)) G.noSub(m, i); },
   reform(m, k) { // byter formation med dem som är på planen
@@ -97,15 +102,16 @@ Object.assign(G, {
     for (const e of m.ev) { if (e.s || !e.id) continue; const p = S.pl.find(x => x.id === e.id); if (!p) continue; p.y ||= {}; p.ban ||= {}; if (e.t !== 'y') { p.ban[c] = 1; out.push(p.n + (e.t === 'r' ? ', rött kort' : ', två gula')); } else if (!m.ev.some(x => x.id === e.id && x.t !== 'y')) { p.y[c] = (p.y[c] || 0) + 1; if (p.y[c] >= 3) { p.y[c] = 0; p.ban[c] = 1; out.push(p.n + ', tre gula kort'); } } }
     for (const h of m.hurts) { const p = S.pl.find(x => x.id === h.id); if (p) p.inj = h.d; } return out;
   },
+  boll(m) { const F = FORMS[m.form], O = FORMS[m.opp.f] || FORMS['442']; return Math.round(clamp(50 + (m.pa || 0) + clamp((m.me / m.op - 1) * 40, -14, 14) + PLANS[m.plan].b + (F.s[1] - O.s[1]) * 3 + (m.rd[1] - m.rd[0]) * 6 + (m.bz || 0), 22, 78)); },
   rate_(m) {
     const S = G.S, res = Math.sign(m.g[0] - m.g[1]), F = FORMS[m.form], O = FORMS[m.opp.f] || FORMS['442'];
     m.rt = [...new Set(m.used)].map(id => { const p = S.pl.find(x => x.id === id); if (!p) return null; const g = m.sc.filter(x => x.id === id).length, k = m.ev.filter(x => x.id === id), red = k.some(x => x.t !== 'y'), D = p.pos === 'MV' || p.pos === 'B'; return { id, n: p.n, pos: p.pos, sp: p.sp, g, y: k.length && !red, red, r: +clamp(6.2 + clamp((G.eff(p) / m.op - 1) * 1.6, -.6, .7) + res * .5 + g * .9 + (D ? (m.g[1] ? m.g[1] > 2 ? -.6 : 0 : .7) : 0) + (R() + R() - 1) * .9 - (k.length ? .2 : 0) - (red ? 1.5 : 0), 3, 10).toFixed(1) }; }).filter(Boolean).sort((a, b) => b.r - a.r);
-    m.boll = Math.round(clamp(50 + m.pa + clamp((m.me / m.op - 1) * 40, -14, 14) + PLANS[m.plan].b + (F.s[1] - O.s[1]) * 3 + (m.rd[1] - m.rd[0]) * 6 + (R() - .5) * 8, 22, 78));
-    for (const x of m.rt) { const p = S.pl.find(y => y.id === x.id), s = p.st ||= { m: 0, g: 0, r: 0 }; s.m++; s.g += x.g; s.r += x.r; p.tg = (p.tg || 0) + x.g; }
+    m.boll = G.boll(m);
+    for (const x of m.rt) { const p = S.pl.find(y => y.id === x.id), s = p.st ||= { m: 0, g: 0, r: 0 }; s.m++; s.g += x.g; s.r += x.r; s.x = (s.x || 0) + m.sl.reduce((a, q) => a + (q.id === x.id ? q.x : 0), 0); p.tg = (p.tg || 0) + x.g; }
     const L = S.mg[m.c]; for (const x of m.sc) if (!x.s && x.id) L[x.n] = (L[x.n] || 0) + 1;
   },
   endMatch(m) {
-    const S = G.S, res = Math.sign(m.g[0] - m.g[1]); G.rate_(m); G.m_ = m; const out = base_.endMatch(m); G.m_ = null; if (S.nx?.n === m.opp.n) S.nx = null;
+    const S = G.S, res = Math.sign(m.g[0] - m.g[1]); G.rate_(m); { const X = S.xs?.s === S.season ? S.xs : S.xs = { s: S.season, n: 0, f: 0, a: 0, g: 0, c: 0 }; X.n++; X.f += m.xg[0]; X.a += m.xg[1]; X.g += m.g[0]; X.c += m.g[1]; } G.m_ = m; const out = base_.endMatch(m); G.m_ = null; if (S.nx?.n === m.opp.n) S.nx = null;
     S.mor = clamp((S.mor || 0) + (res ? res * (m.db ? 2 : 1) : -Math.sign(S.mor || 0)), -5, 5);
     const c = { v: 0, n: .06, h: .3 }[S.tr || 'n'] + (S.tr === 'v' ? 0 : .04 * G.lvl('gym')); if (R() < c) { const a = S.pl.filter(p => m.used.includes(p.id) && p.sk < Math.min(p.pot, G.skCap())); if (a.length) { const p = G.grow(a); G.up(p); out.tr = p.n; } }
     if (m.k === 'L') out.farm = G.farmTick(); return out;

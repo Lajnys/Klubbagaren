@@ -175,7 +175,7 @@ const ordna = c => { Object.assign(POS, POS0); if (locOf(c, 'hpl')?.[0] !== 'Ör
 const basP = {}; for (const k of ['def', 'ids', 'lvl', 'migrate', 'elUse']) basP[k] = G[k];
 Object.assign(G, {
   badL: () => badIx(G.club),
-  def(id) { const d = basP.def(id), c = G.club, s = locOf(c, id); if (s) d.n = s[0]; if (d.lm && G.badL() === +id.slice(1)) d.d += ' Räknas också som stadens badhus, så skadade spelare läker snabbare.'; return d; },
+  def(id) { const d = basP.def(id), c = G.club, s = locOf(c, id); if (s) d.n = s[0]; if (id === 'kiosk' && c.c === 'se' && (c.city === 'Örebro' || RIV_O.has(c.city))) { d.n = 'Vallens gatukök'; d.d = 'Korv med mos, kaffe och små slantar varje minut.'; } if (d.lm && G.badL() === +id.slice(1)) d.d += ' Räknas också som stadens badhus, så skadade spelare läker snabbare.'; return d; },
   ids() { return basP.ids().filter(x => !gomd(G.club, x)); },
   lvl(id) { if (id === 'bad') { const i = G.badL(); if (i >= 0) return Math.min(10, 2 * basP.lvl('l' + i)); } return basP.lvl(id); },
   elUse() { return basP.elUse() - (G.badL() >= 0 ? ELU.bad * G.lvl('bad') : 0); },
