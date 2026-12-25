@@ -1,0 +1,2 @@
+# Klubbagaren
+Managerspel
