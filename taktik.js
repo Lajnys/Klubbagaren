@@ -6,9 +6,14 @@ const LDE = {
   M: { p: [1.05, 1.06], m: [.94, .93], oa: ['pa', 'st'], da: ['ta', 'ko'], t: ['Mittfältet täcker upp framför backlinjen.', 'Mittfältet fyller på i straffområdet.'] },
   A: { p: [1.05, 1.05], m: [.93, .94], oa: ['st', 'sn'], da: ['ko', 'ta'], t: ['Anfallarna jobbar hem och stör deras uppspel.', 'Anfallarna ligger högt och väntar på djupledsbollar.'] }
 };
-const LINKS = {}; for (const k in FORMS) { const P = formPos(k), L = new Set(); P.forEach((a, i) => P.map((b, j) => [Math.hypot(a[0] - b[0], (a[1] - b[1]) * 1.8), j]).filter(x => x[1] !== i).sort((x, y) => x[0] - y[0]).slice(0, i ? 3 : 2).forEach(([, j]) => L.add(Math.min(i, j) * 20 + Math.max(i, j))));
-  P.forEach((b, j) => { if (j && b[1] < .3) L.add(j); }); const mir = i => P.findIndex(b => Math.abs(b[0] + P[i][0]) < .01 && Math.abs(b[1] - P[i][1]) < .01); // målvakten har band med hela backlinjen, och båda kanter är lika
-  for (const x of [...L]) { const i = mir(Math.floor(x / 20)), j = mir(x % 20); if (i >= 0 && j >= 0) L.add(Math.min(i, j) * 20 + Math.max(i, j)); } LINKS[k] = [...L].map(x => [Math.floor(x / 20), x % 20]); }
+const LINKS = {}; for (const k in FORMS) { // bara närmaste grannar: ingen linje passerar en annan spelare eller korsar en annan linje
+  const P = formPos(k).map(([x, y]) => [x * 168, y * 382]), D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), C = [], L = [];
+  const seg = (p, a, b) => { const l = D(a, b) ** 2, t = clamp(((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / l, 0, 1); return D(p, [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); };
+  const o = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])), X = (a, b, c, d) => o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
+  P.forEach((a, i) => P.forEach((b, j) => { if (j > i && D(a, b) < 172 && !P.some((p, n) => n !== i && n !== j && seg(p, a, b) < 34)) C.push([D(a, b), i, j]); }));
+  for (const [d, i, j] of C) if (!C.some(([e, a, b]) => e < d + .5 && X(P[i], P[j], P[a], P[b]))) L.push([i, j]); // korsar två lika långa varandra försvinner båda, så att kanterna blir lika
+  LINKS[k] = L;
+}
 const bas7 = { str: G.str, tune: G.tune, match: G.match, goal: G.goal, put: G.put, endMatch: G.endMatch, newSeason: G.newSeason, migrate: G.migrate, fresh: G.fresh, cards: G.cards };
 Object.assign(G, {
   tInit() { const S = G.S; S.ld ||= { B: 0, M: 0, A: 0 }; S.ob ||= {}; if (!S.km) { S.km = {}; S.pl.forEach((a, i) => S.pl.forEach((b, j) => { if (i < j) { const n = Math.min(20, Math.round(Math.min(a.mt || 0, b.mt || 0) * .7)); if (n) G.pair(a, b, n); } })); } },
