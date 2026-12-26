@@ -8,7 +8,7 @@ const PLANS = {
   boll: { n: 'Håll bollen', a: .93, c: .87, b: 12, t: 'Lugnt passningsspel. Få lägen åt båda håll.' },
   mark: { n: 'Markera', a: .97, c: .86, b: 0, t: 'En spelare följer deras nyckelspelare. Kräver scoutrapport.' }
 };
-const CK = k => k === 'C' ? 'C' : 'EKQ'.includes(k) ? 'E' : 'L', CKN = { L: 'serien', C: 'cupen', E: 'Europa' };
+const CK = k => k === 'C' || k === 'D' ? k : 'EKQ'.includes(k) ? 'E' : 'L', CKN = { L: 'serien', C: 'cupen', D: 'DM', E: 'Europa' };
 const HURTS = ['sträckning', 'stukad fot', 'smäll på knät', 'ont i ljumsken', 'hjärnskakning', 'blåmärke på vaden'];
 // Namn som alltid blir samma för samma lag och nummer
 const seedName = (land, team, j) => { let h = 17 + j * 7919; for (const c of team) h = (h * 33 + c.charCodeAt(0)) % 2147483647; const r = () => (h = h * 16807 % 2147483647) / 2147483647, K = ['no', 'bk', 'af', 'mo', 'sa', 'fr', 'en', 'de', 'es', 'it', 'se']; r(); const k = !land || r() < .22 ? K[r() * 11 | 0] : land, [f, e] = FOLK[k]; return f[r() * f.length | 0] + ' ' + e[r() * e.length | 0].replace(/^(de|van)-/, '$1 '); };
@@ -55,7 +55,7 @@ Object.assign(G, {
   match(tac = G.S.tac ?? 1) {
     const S = G.S, n = G.next(), c = CK(n.k), rep = S.rep[n.opp.n]; n.db = derbyOf(G.club.id, n.opp.n); n.mx = Math.min(n.x, S.tier + 3); const lu = G.lineup(c);
     const m = { ...n, c, lu, tac, rep, form: S.form, plan: S.plan === 'mark' && !rep ? 'std' : S.plan || 'std', op: n.opp.st * (S.nx?.n === n.opp.n ? 1 + S.nx.k : 1), cheer: 0, talk: 0, g: [0, 0], min: 0, ev: [], rd: [0, 0], subs: 0, fresh: 0, used: lu.filter(x => x.p).map(x => x.p.id), gone: [], sc: [], sh: [0, 0], so: [0, 0], xg: [0, 0], sl: [], bz: (R() - .5) * 8, hq: [], hurts: [], mos: 0, dA: 1, dC: 1, qd: 0 };
-    m.att = n.db && n.home && !n.neu ? Math.min(CAP[S.arena - 1], Math.round(S.sup * 1.25)) : G.crowd(n); G.tune(m); return m;
+    m.att = n.db && n.k !== 'D' && n.home && !n.neu ? Math.min(CAP[S.arena - 1], Math.round(S.sup * 1.25)) : G.crowd(n); G.tune(m); return m;
   },
   tune(m) { // räknar om styrka och lägen efter byten, formation och plan
     const F = FORMS[m.form], O = FORMS[m.opp.f] || FORMS['442'], P = PLANS[m.plan]; m.me = G.str(m.lu, m.fresh); { const L = m.lu.filter(x => x.p && x.p.pos !== 'MV'), av = k => L.length ? L.reduce((s, x) => s + G.a(x.p, k) / Math.max(1, x.p.sk), 0) / L.length : .8; m.ko = clamp((av('ko') - .8) * .2, -.05, .05); m.sn_ = clamp((av('sn') - .8) * .25, -.06, .06); m.pa = clamp((av('pa') - .75) * 30, -6, 6); } m.mid = clamp((F.s[1] - O.s[1]) * .022, -.045, .045) + (m.rep ? .03 : 0);
