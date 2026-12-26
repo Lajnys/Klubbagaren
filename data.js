@@ -263,12 +263,12 @@ const G = {
   need: () => G.S.tier < 8 ? G.S.tier + 2 : 9,
   next() {
     const S = G.S, e = S.eu, L = S.lg.fx[S.lg.r];
-    if (e && e.s === 'q') return { k: 'Q', x: 8, home: true, opp: e.opp, t: 'Kval till ' + EURO[e.c] };
+    if (e && e.s === 'q') return { k: 'Q', x: 8, home: !!e.leg, opp: e.opp, agg: e.leg ? e.agg : null, last: !!e.leg, t: `Kval till ${EURO[e.c]}, ${e.leg ? 'retur' : 'första mötet'}` };
     if (e && e.s === 'lp') { const n = e.c ? 8 : 6, at = G.vid(e.c ? EU_AT[e.d] : EU_CONF[e.d]); if (at <= S.lg.r || !L) { const o = e.op[e.d]; return { k: 'E', x: 9 + e.c, home: o.h, neu: o.h && S.arena < UNEED[e.c], i: o.i, opp: e.tm[o.i], t: `${EURO[e.c]}, omgång ${e.d + 1} av ${n}` }; } }
     if (e && e.s === 'ko' && (G.vid(EU_AT[8 + e.r * 2 + e.leg]) <= S.lg.r || !L)) { const tie = G.tie(), fin = e.r === 4, first = tie[0] === 0, i = first ? tie[1] : tie[0], h = !fin && (e.leg === 1) === first; return { k: 'K', x: 9 + e.c, home: fin || h, neu: fin || h && S.arena < UNEED[e.c], fin, i, opp: e.tm[i], agg: e.leg ? e.agg : null, last: fin || e.leg === 1, t: `${EURO[e.c]}, ${KOB[e.r]}${fin ? '' : e.leg ? ', retur' : ', första mötet'}` }; }
     const d = S.dc; if (d && d.s === 'in' && (G.vid(CUP_AT[d.r]) <= S.lg.r || !L)) { const tie = d.ties.find(x => x.includes(G.club.n)), h = tie[0] === G.club.n, o = G.team(tie[h ? 1 : 0]), fin = d.r === 6; return { k: 'C', x: clamp(o.t, S.tier, S.tier + 2), ax: o.t, home: h || fin, neu: fin, fin, opp: o, ot: o.t, t: `${CUPN[G.club.c]}, ${CUPR[d.r]}` }; }
     if (L) { const m = L.find(p => p.includes(0)), home = m[0] === 0, i = home ? m[1] : m[0]; return { k: 'L', x: S.tier, home, i, opp: S.lg.tm[i], t: `${G.serie(S.tier)}, omgång ${S.lg.r + 1} av ${S.lg.fx.length}` }; }
-    if (!S.fin) G.finals(); if (S.kv?.g && !S.kv.res) return G.kvNext(); if (S.kv && !S.kv.res) return { k: 'P', x: S.tier, home: S.kv.home, opp: S.kv.opp, t: 'Kval om en plats i ' + G.tierName(G.club, S.kv.hi) };
+    if (!S.fin) G.finals(); if (S.kv?.g && !S.kv.res) return G.kvNext(); if (S.kv && !S.kv.res) { const k = S.kv, r = !!k.leg; return { k: 'P', x: S.tier, home: r ? k.home : !k.home, opp: k.opp, agg: r ? k.agg : null, last: r, t: `Kval om en plats i ${G.tierName(G.club, k.hi)}, ${r ? 'retur' : 'första mötet'}` }; } // laget från lägre serien börjar hemma
     return null;
   },
   // Slutställning på alla nivåer, och vem vi eventuellt kvalar mot
@@ -309,8 +309,9 @@ const G = {
     const pens = (a, b) => { if (a !== b) return a > b; const w = R() < clamp(.5 + (m.me - m.op) / 200, .3, .7), q = pick([[5, 4], [4, 3], [4, 2], [3, 1], [6, 5]]); m.pen = w ? q : [q[1], q[0]]; return w; };
     if (m.k === 'L') { lg.last = []; for (const [a, b] of lg.fx[lg.r]) { let g; if (a && b) g = sim(lg.tm[a].st, lg.tm[b].st); else g = a ? [m.g[1], m.g[0]] : m.g; G.put(lg.tm[a], lg.tm[b], g[0], g[1]); lg.last.push([a, b, g[0], g[1]]); } lg.r++; G.simOth(); }
     else if (m.k === 'P' && S.kv.g) out.msg = G.kvPlay(m);
-    else if (m.k === 'P') { const w = pens(...m.g); S.kv.res = w ? 'w' : 'l'; out.msg = w ? `Kvalet är vunnet! Ni spelar i ${G.tierName(G.club, S.kv.hi)} nästa säsong.` : `Kvalet är förlorat. Det blir ${G.tierName(G.club, S.kv.hi - 1)} nästa säsong.`; }
-    else if (m.k === 'Q') { const w = pens(...m.g), c = w ? e.c : e.c === 2 ? 1 : e.c === 1 ? 0 : -1; S.eu = c < 0 ? { s: 'x', c: e.c, end: 'Ute i kvalet' } : G.newEu(c, 0); out.msg = w ? `Ni är klara för ${EURO[c]}!` : c < 0 ? 'Europaäventyret tog slut i kvalet.' : `Ni missade ${EURO[e.c]}, men får spela i ${EURO[c]}.`; }
+    else if ((m.k === 'P' || m.k === 'Q') && !m.last) { const q = m.k === 'P' ? S.kv : e; q.agg = [...m.g]; q.leg = 1; out.msg = 'Allt avgörs i returen.'; }
+    else if (m.k === 'P') { const g = [S.kv.agg[0] + m.g[0], S.kv.agg[1] + m.g[1]], w = pens(...g); S.kv.res = w ? 'w' : 'l'; out.msg = `Sammanlagt ${g[0]}–${g[1]}. ` + (w ? `Kvalet är vunnet! Ni spelar i ${G.tierName(G.club, S.kv.hi)} nästa säsong.` : `Kvalet är förlorat. Det blir ${G.tierName(G.club, S.kv.hi - 1)} nästa säsong.`); }
+    else if (m.k === 'Q') { const g = [e.agg[0] + m.g[0], e.agg[1] + m.g[1]], w = pens(...g), c = w ? e.c : e.c === 2 ? 1 : e.c === 1 ? 0 : -1; S.eu = c < 0 ? { s: 'x', c: e.c, end: 'Ute i kvalet' } : G.newEu(c, 0); out.msg = `Sammanlagt ${g[0]}–${g[1]}. ` + (w ? `Ni är klara för ${EURO[c]}!` : c < 0 ? 'Europaäventyret tog slut i kvalet.' : `Ni missade ${EURO[e.c]}, men får spela i ${EURO[c]}.`); }
     else if (m.k === 'C') { const w = pens(...m.g), d = S.dc; if (w) { out.adv = Math.round(450 * 2.7 ** m.mx * (1 + d.r * .4)); S.kr += out.adv; } out.msg = G.cupStep(w); if (d.s === 'w') out.cupwin = 1; }
     else if (m.k === 'E') {
       G.put(e.tm[0], e.tm[m.i], ...m.g); e.last = [m.home ? [0, m.i, ...m.g] : [m.i, 0, m.g[1], m.g[0]]]; const r = shuf(e.tm.map((_, i) => i).filter(i => i && i !== m.i)); while (r.length) { const a = r.pop(), b = r.pop(), g = sim(e.tm[a].st, e.tm[b].st); e.last.push([a, b, ...g]); G.put(e.tm[a], e.tm[b], ...g); } e.d++;
@@ -333,7 +334,7 @@ const G = {
     // Från tredje omgången är det alltid 32 lag, med hela högsta serien. Före den spelar så många som behövs för att fylla platserna.
     const w = 32 - G.size(8), fyll = (n, ...T) => { const o = [...(win || [])], have = new Set(o); for (const t of T) for (const x of [...nm(P[t]).filter(x => x === me), ...shuf(nm(P[t]).filter(x => x !== me))]) if (o.length < n && !have.has(x) && !(d.ute || []).includes(x)) { have.add(x); o.push(x); } return o; };
     if (d.r === 0) { const n = 2 * Math.max(8, 2 * w - G.size(7)), a = shuf(nm(P.slice(0, 7).flat()).filter(n => n !== me)); q = S.tier < 7 ? [me, ...a.slice(0, n - 1)] : a.slice(0, n); } else if (d.r === 1) q = fyll(2 * w, 7, 6, 5); else if (d.r === 2) q = fyll(32, 8, 7, 6);
-    q = shuf(q); d.ties = []; while (q.length) { const a = q.pop(), b = q.pop(); d.ties.push(G.team(b).t < G.team(a).t ? [b, a] : [a, b]); }
+    q = shuf(q); if (q.length % 2) q.splice(q.findIndex(n => n !== me), 1); d.ties = []; while (q.length) { const a = q.pop(), b = q.pop(); d.ties.push(G.team(b).t < G.team(a).t ? [b, a] : [a, b]); }
   },
   cupWin(win) { // avgör rundan. win: hur vår match gick
     const d = G.S.dc, me = G.club.n, W = d.ties.map(t => { const m = t.indexOf(me); if (m >= 0 && win !== undefined) return t[win ? m : 1 - m]; const s = t.map(n => G.team(n).st || 0); return R() < s[0] ** 5 / (s[0] ** 5 + s[1] ** 5) ? t[0] : t[1]; });
