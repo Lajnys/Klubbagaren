@@ -1,6 +1,7 @@
 // Cuperna: den inhemska cupen spelas omgång för omgång även när ni är ute, och distriktsmästerskapet för svenska klubbar.
 // S.dm: gr grupper, gd gruppomgång, r omgång i slutspelet, R antal omgångar, ties, by, at (efter vilken serieomgång), log[r] = [[hemma, borta, mål, mål, straffar]], ch vinnare
 // S.vila = { C, D }: vila de ordinarie i cupen eller i DM. S.xr: reservelvan. S.cuph: tidigare vinnare
+const bs = x => /final$/.test(x) ? x + 'en' : x; // bestämd form: kvartsfinalen
 const DMW = [1, 1, 1, .98, .95, .9, .85, .8, .75], DMO = ['första', 'andra', 'tredje', 'fjärde', 'femte', 'sjätte', 'sjunde', 'åttonde'];
 const bas10 = { next: G.next, crowd: G.crowd, lineup: G.lineup, pickSlot: G.pickSlot, setForm: G.setForm, newSeason: G.newSeason, endSeason: G.endSeason, endMatch: G.endMatch, migrate: G.migrate, info: G.info, goal: G.goal, match: G.match };
 // Ett resultat som passar med vem som gick vidare
@@ -43,7 +44,7 @@ Object.assign(G, {
     const S = G.S, d = S.dm, me = G.club.n; for (const g of d.gr) g.rs[d.gd] = G.dmFx(g, d.gd).map(([i, j]) => { const a = g.tm[i], b = g.tm[j], z = m && (a.n === me ? [...m.g] : b.n === me ? [m.g[1], m.g[0]] : null) || G.dmSim(a.n, b.n); for (const [t, f, h] of [[a, z[0], z[1]], [b, z[1], z[0]]]) { t.gf += f; t.ga += h; t[f > h ? 'w' : f < h ? 'l' : 'd']++; } return [a.n, b.n, ...z, 0, z[0] > z[1] ? 0 : z[0] < z[1] ? 1 : -1]; });
     d.gd++; const mi = d.gr.find(g => g.tm.some(x => x.n === me)), p = mi ? G.rank(mi.tm).findIndex(x => x.n === me) : -1, pt = ['etta', 'tvåa', 'trea', 'fyra'][p]; if (d.gd < 3) return p < 0 ? '' : `Ni ligger ${pt} i DM-gruppen. ${d.gd === 2 ? 'En omgång' : 'Två omgångar'} kvar, och bara ettan går vidare.`;
     d.vid = d.gr.map(g => G.rank(g.tm)[0].n); d.fas = 'k'; G.dmDraw([...d.vid, ...d.mid]); if (p < 0) return ''; if (p) { d.s = 'x'; d.out = 'g'; return `Ni slutade ${pt} i gruppen. DM är över för i år.`; }
-    const o = G.dmTie()?.find(n => n !== me); return 'Ni vann gruppen! ' + (o ? `I DM:s ${G.dmRn(0)} väntar ${o} (${G.serie(G.niv(o))}).` : `Ni är direkt vidare till ${G.dmRn(1)}.`);
+    const o = G.dmTie()?.find(n => n !== me); return 'Ni vann gruppen! ' + (o ? `I DM:s ${G.dmRn(0)} väntar ${o} (${G.serie(G.niv(o))}).` : `Ni är direkt vidare till ${bs(G.dmRn(1))}.`);
   },
   // Lottar nästa omgång. Klubbarna högst upp kliver in i omgång d.P, och går det inte jämnt ut får lag högt upp stå över.
   dmDraw(q) {
@@ -57,7 +58,7 @@ Object.assign(G, {
   },
   dmStep(w) {
     const S = G.S, d = S.dm, r = d.r, V = G.dmWin(w), me = G.club.n; if (!w) { d.s = 'x'; d.out = r; if (d.ch) return `Ni föll i DM-finalen. ${d.ch} är distriktsmästare.`; G.dmDraw(V); return 'Ni är ute ur DM.'; }
-    if (d.ch) { d.s = 'w'; S.cups.push([S.season, 21]); return `${me} är distriktsmästare i ${d.reg}!`; } G.dmDraw(V); const o = G.dmTie()?.find(n => n !== me); return o ? `Ni är vidare i DM! Nästa motstånd i ${G.dmRn(d.r)}: ${o} (${G.serie(G.niv(o))}).` : `Ni är vidare i DM och står över ${G.dmRn(d.r)}.`;
+    if (d.ch) { d.s = 'w'; S.cups.push([S.season, 21]); return `${me} är distriktsmästare i ${d.reg}!`; } G.dmDraw(V); const o = G.dmTie()?.find(n => n !== me); return o ? `Ni är vidare i DM! Nästa motstånd i ${G.dmRn(d.r)}: ${o} (${G.serie(G.niv(o))}).` : `Ni är vidare i DM och står över ${bs(G.dmRn(d.r))}.`;
   },
   // ---- Bonusstraffarna i vår match ----
   // m.hc = { s: vilket lag, n: antal, v: 0 före avspark, 1 delat, 2 före andra halvlek, t: slagna, k: mål, u: vilka som har slagit }
@@ -86,7 +87,7 @@ Object.assign(G, {
   pickSlot(i, id) { const S = G.S, c = G.comp(); if (!G.vil(c)) return bas10.pickSlot(i, id); const ids = G.lineup(c).map(x => x.p?.id || 0), j = ids.indexOf(id); if (j >= 0) ids[j] = ids[i]; ids[i] = id; S.xr = { f: S.form, ids }; },
   setForm(k) { const S = G.S, c = G.comp(); if (G.vil(c) && S.xr) { const ids = G.lineup(c, k).map(x => x.p?.id || 0); S.xr = { f: k, ids }; } const v = S.vila; S.vila = null; bas10.setForm(k); S.vila = v; },
   // ---- Säsong ----
-  cupMin(d, rn) { return !d ? '' : d.s === 'w' ? 'Vinnare' : d.s === 'x' ? 'Ute i ' + rn(d.out) : ''; },
+  cupMin(d, rn) { return !d ? '' : d.s === 'w' ? 'Vinnare' : d.s === 'x' ? 'Ute i ' + bs(rn(d.out)) : ''; },
   endMatch(m) { const out = bas10.endMatch(m); if (m.k === 'C' || m.k === 'D') G.S.xr = null; G.cupTick(); return out; },
   endSeason() { const S = G.S, s = S.season; G.cupTick(1); const d = S.dm, h = { s, C: [S.dc.ch, G.cupMin(S.dc, r => CUPR[r])] }; if (d?.ch) h.D = [d.ch, G.cupMin(d, G.dmRn)]; (S.cuph ||= []).push(h); S.cuph = S.cuph.slice(-15); const r = bas10.endSeason(); if (h.D) r.dm = h.D[0]; return r; },
   newSeason() { bas10.newSeason(); G.S.xr = null; G.S.mg.D ||= {}; G.dmNew(); },
