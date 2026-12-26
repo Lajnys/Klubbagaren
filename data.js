@@ -342,7 +342,7 @@ const G = {
     q = shuf(q); if (q.length % 2) q.splice(q.findIndex(n => n !== me), 1); d.ties = []; while (q.length) { const a = q.pop(), b = q.pop(); d.ties.push(G.team(b).t < G.team(a).t ? [b, a] : [a, b]); }
   },
   cupWin(win) { // avgör rundan. win: hur vår match gick
-    const d = G.S.dc, me = G.club.n, W = d.ties.map(t => { const m = t.indexOf(me); if (m >= 0 && win !== undefined) return t[win ? m : 1 - m]; const s = t.map(n => G.team(n).st || 0); return R() < s[0] ** 5 / (s[0] ** 5 + s[1] ** 5) ? t[0] : t[1]; });
+    const d = G.S.dc, me = G.club.n, W = d.ties.map(t => { const m = t.indexOf(me); if (m >= 0 && win !== undefined) return t[win ? m : 1 - m]; const s = t.map(n => G.team(n).st || 0); return R() < s[0] ** 3 / (s[0] ** 3 + s[1] ** 3) ? t[0] : t[1]; }); // samma utjämning som i våra egna cupmatcher
     G.cupLog(d, W, n => G.team(n).st || G.power('C')); d.ute = d.r < 2 ? [...(d.ute || []), ...d.ties.flat().filter(n => !W.includes(n))] : undefined; if (W.length === 1) { d.ch = W[0]; return W; } d.r++; return W;
   },
   cupStep(w) {
