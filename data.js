@@ -313,6 +313,7 @@ const G = {
     else if (m.k === 'P') { const g = [S.kv.agg[0] + m.g[0], S.kv.agg[1] + m.g[1]], w = pens(...g); S.kv.res = w ? 'w' : 'l'; out.msg = `Sammanlagt ${g[0]}–${g[1]}. ` + (w ? `Kvalet är vunnet! Ni spelar i ${G.tierName(G.club, S.kv.hi)} nästa säsong.` : `Kvalet är förlorat. Det blir ${G.tierName(G.club, S.kv.hi - 1)} nästa säsong.`); }
     else if (m.k === 'Q') { const g = [e.agg[0] + m.g[0], e.agg[1] + m.g[1]], w = pens(...g), c = w ? e.c : e.c === 2 ? 1 : e.c === 1 ? 0 : -1; S.eu = c < 0 ? { s: 'x', c: e.c, end: 'Ute i kvalet' } : G.newEu(c, 0); out.msg = `Sammanlagt ${g[0]}–${g[1]}. ` + (w ? `Ni är klara för ${EURO[c]}!` : c < 0 ? 'Europaäventyret tog slut i kvalet.' : `Ni missade ${EURO[e.c]}, men får spela i ${EURO[c]}.`); }
     else if (m.k === 'C') { const w = pens(...m.g), d = S.dc; if (w) { out.adv = Math.round(450 * 2.7 ** m.mx * (1 + d.r * .4)); S.kr += out.adv; } out.msg = G.cupStep(w); if (d.s === 'w') out.cupwin = 1; }
+    else if (m.gs) out.msg = G.dmGrp(m);
     else if (m.k === 'D') { const w = pens(...m.g), d = S.dm; if (w) { out.adv = G.dmPr(d.r); S.kr += out.adv; } out.msg = G.dmStep(w); if (d.s === 'w') out.cupwin = 2; }
     else if (m.k === 'E') {
       G.put(e.tm[0], e.tm[m.i], ...m.g); e.last = [m.home ? [0, m.i, ...m.g] : [m.i, 0, m.g[1], m.g[0]]]; const r = shuf(e.tm.map((_, i) => i).filter(i => i && i !== m.i)); while (r.length) { const a = r.pop(), b = r.pop(), g = sim(e.tm[a].st, e.tm[b].st); e.last.push([a, b, ...g]); G.put(e.tm[a], e.tm[b], ...g); } e.d++;

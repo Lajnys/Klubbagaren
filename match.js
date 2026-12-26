@@ -95,7 +95,7 @@ Object.assign(G, {
     const sl = FSP[k], out = Array(11), all = [...m.lu], put = (i, x) => { const ft = x.p ? G.fit(x.p, sl[i]) : 1; out[i] = { ...x, pos: SPG[sl[i]], sp: sl[i], v: x.p ? G.vOf(x.p, sl[i]) : x.v, ft }; delete out[i].off; if (x.p && G.fam(x.p, sl[i]) < .88) out[i].off = 1; all.splice(all.indexOf(x), 1); };
     put(0, m.lu[0]); const o = G.assign([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], all.filter(x => !x.out), (x, i) => x.p ? G.vOf(x.p, sl[i]) : x.v); for (const i in o) put(+i, o[i]); for (let i = 1; i < 11; i++) if (!out[i]) put(i, all[0]); m.lu = out; m.form = k; G.tune(m);
   },
-  play(m) { for (; m.min < 90; m.min++) { const e = G.minute(m); if (e?.g) G.goal(m, e); while (m.hq.length) { const i = m.hq.shift(); if (m.lu[i].p && !m.lu[i].out) { G.injure(m, i); G.autoSub(m, i); } } } },
+  play(m) { for (; m.min < 90; m.min++) { if (m.hc) G.hcAuto(m); const e = G.minute(m); if (e?.g) G.goal(m, e); while (m.hq.length) { const i = m.hq.shift(); if (m.lu[i].p && !m.lu[i].out) { G.injure(m, i); G.autoSub(m, i); } } } },
   // ---- Efter ----
   discipline(m) {
     const S = G.S, c = m.c, out = []; for (const p of S.pl) { if (p.ban?.[c]) { p.ban[c]--; if (!p.ban[c]) delete p.ban[c]; } if (p.inj) p.inj = Math.max(0, p.inj - 1 - (S.tr === 'v' && R() < .5 ? 1 : 0)); }
