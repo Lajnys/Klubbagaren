@@ -154,21 +154,6 @@ function bld(id, club, l) {
 function lotGeo(r, open) { const g = new Geo(), k = open ? '#cdb67f' : '#93ad63'; g.box(0, 0, 0, r * 1.5, .05, r * 1.5, k); const n = 5, s = r * .75; if (open) for (let i = 0; i <= n; i++) { const q = -s + i * 2 * s / n; for (const [x, z] of [[q, -s], [q, s], [-s, q], [s, q]]) g.box(x, 0, z, .12, .6, .12, WOOD); } if (open) { for (const z of [-s, s]) g.box(0, .38, z, s * 2, .12, .06, WHITE); for (const x of [-s, s]) g.box(x, .38, 0, .06, .12, s * 2, WHITE); g.box(0, 0, 0, .12, 1.4, .12, WOOD); g.box(0, 1, .08, 1.5, .8, .1, WHITE); } return g; }
 function scaffold(r, h) { const g = new Geo(), s = r * .7; for (const x of [-1, 0, 1]) for (const z of [-1, 1]) g.beam([x * s, 0, z * s], [x * s, h, z * s], .13, '#d9a441'); for (let y = 1.3; y <= h; y += 1.5) { for (const z of [-1, 1]) g.box(0, y, z * s, s * 2.1, .1, .6, WOOD); for (const x of [-1, 1]) g.box(x * s, y, 0, .6, .1, s * 2, WOOD); } g.beam([s * 1.1, 0, -s], [s * 1.1, h + 3, -s], .3, '#e8b71c'); g.beam([s * 1.3, h + 2.7, -s], [-s, h + 2.7, -s], .22, '#e8b71c'); g.beam([-s * .4, h + 2.7, -s], [-s * .4, h * .6, -s], .05, DARK); return g; }
 
-function landGeo() {
-  const g = new Geo();
-  g.box(0, -1, 0, 260, 1, 260, '#86b552');
-  for (const [x, z, w, d, c] of [[-70, 30, 50, 34, '#d9c45e'], [72, 10, 46, 40, '#9cc25c'], [-74, -26, 44, 38, '#a7c765'], [66, -44, 40, 30, '#d3bd5a'], [60, 62, 60, 26, '#dccb6a'], [-60, 66, 66, 26, '#97bd58']]) { g.box(x, 0, z, w, .03, d, c); for (let i = 0; i < 8; i++) g.box(x - w / 2 + w / 8 * (i + .5), .03, z, .25, .02, d, '#b9a84e'); }
-  g.kind = 1; for (let i = 0; i < 26; i++) { const x = -125 + i * 10, z = 38 + Math.sin(i * .5) * 3; g.beam([x - .5, .02, z], [x + 10.5, .02, 38 + Math.sin((i + 1) * .5) * 3], 11, WATER, .06); } g.kind = 0;
-  const road = (x, z, w, d) => { g.box(x, .02, z, w, .04, d, '#8b8f96'); const v = d > w, n = Math.floor((v ? d : w) / 3); for (let i = 0; i < n; i++) v ? g.box(x, .06, z - d / 2 + 1.5 + i * 3, .1, .01, 1.2, WHITE) : g.box(x - w / 2 + 1.5 + i * 3, .06, z, 1.2, .01, .1, WHITE); };
-  road(-24.6, 2, 2.2, 49); road(24.6, 2, 2.2, 49); road(0, -22, 51.4, 2.2); road(0, 26.4, 51.4, 2.2); road(0, -39, 80, 2.2); road(24.6, -30.5, 2.2, 15); road(-24.6, -30.5, 2.2, 15);
-  g.box(0, .05, 38, 3, .5, 14, STONE); g.box(0, .02, 60, 2.2, .04, 31, '#8b8f96'); g.box(0, .02, 29.5, 2.2, .04, 5, '#8b8f96'); for (const x of [-1.5, 1.5]) g.box(x, .5, 38, .2, .5, 14, WHITE);
-  g.box(0, .01, 0, 27, .04, 31, '#d2cbb9'); for (const x of [-18, 18]) g.box(x, .01, 0, 9.4, .035, 32, '#b7c97e'); g.box(0, .01, 20.5, 27, .036, 8, '#c6c9a0');
-  for (let i = 0; i < 17; i++) { const x = -120 + i * 15; g.cyl(x, -1, -100 - (i * 7 % 5) * 4, 17 + (i * 5 % 4) * 4, 3, 10 + (i * 11 % 6) * 2.6, i % 2 ? '#5f8f6b' : '#6d9b78', 9); }
-  // Kvarteren runt om
-  let r = 7; const rnd = () => (r = r * 16807 % 2147483647) / 2147483647;
-  for (let i = 0; i < 46; i++) { const s = i % 2 ? 1 : -1, x = s * (42 + rnd() * 16), z = -34 + rnd() * 62, w = 1.6 + rnd(), h = 1.3 + rnd() * 1.2, c = ['#a3392c', '#e8d9a8', '#f2efe6', '#c98d5b', '#d9c38a'][i % 5]; g.box(x, 0, z, w, h, w * 1.3, c); g.gable(x, h, z, w * 1.15, w * .5, w * 1.4, i % 3 ? '#8c4a3a' : ROOF, 0, c); }
-  return g;
-}
 function treeGeo() { const g = new Geo(); g.cyl(0, 0, 0, .14, .1, .7, '#6b4a2c', 5); g.sph(0, 1.5, 0, .95, '#ffffff', 1.15, 7); return g; }
 function manGeo() { const g = new Geo(); g.box(-.07, 0, 0, .1, .22, .12, '#2a2f36'); g.box(.07, 0, 0, .1, .22, .12, '#2a2f36'); g.box(0, .2, 0, .26, .3, .17, '#ffffff', 0, .32, .2); return g; }
 function headGeo() { const g = new Geo(); g.sph(0, .6, 0, .105, '#ffffff', 1.1, 6); g.sph(0, .64, -.01, .108, '#4a3324', .9, 6, 1); return g; }

@@ -13,10 +13,10 @@ Object.assign(G, {
     const S = G.S, vm = S.season % 2 === 0, my = G.land(), q = x => ({ n: x[0], k: x[1], st: +(x[2] + (R() - .5) * 6).toFixed(1), a: x[3], b: x[4], w: 0, d: 0, l: 0, gf: 0, ga: 0 }), E_ = vm ? [...LNAT.E.slice(0, 14).filter(x => x[0] !== my), LNAT.E.find(x => x[0] === my)].slice(-14) : LNAT.E, tm = [...E_, ...(vm ? LNAT.W : [])].map(q).sort((a, b) => b.st - a.st), g = Array.from({ length: 6 }, () => []);
     for (let p = 0; p < 4; p++) shuf([0, 1, 2, 3, 4, 5]).forEach((k, i) => g[k].push(p * 6 + i)); S.ll = { s: S.season, typ: vm ? 'VM' : 'EM', g, tm, d: 0, nw: [] };
   },
-  llInit() { const S = G.S; if (S.ll?.s === S.season) return; G.llNew(); const n = S.fin ? 6 : LBR.filter(r => S.lg.r > r).length * 2; for (let i = 0; i < n; i++) G.llDay({}, 1); },
-  migrate() { const r = bas9.migrate(); G.llInit(); return r; }, fresh(id, f) { bas9.fresh(id, f); G.llInit(); return G.S; }, newSeason() { bas9.newSeason(); if (G.S.ll) G.llNew(); },
+  llInit() { const S = G.S; if (S.ll?.s === S.season) return; G.llNew(); const n = S.fin ? 6 : LBR.filter(r => S.lg.r > G.vid(r)).length * 2; for (let i = 0; i < n; i++) G.llDay({}, 1); },
+  migrate() { const r = bas9.migrate(); G.fyllNu(); G.llInit(); return r; }, fresh(id, f) { bas9.fresh(id, f); G.llInit(); return G.S; }, newSeason() { bas9.newSeason(); if (G.S.ll) G.llNew(); },
   // Hur många gruppomgångar som ska vara spelade just nu
-  llDue: () => { const S = G.S, L = S.ll; return !!L && L.d < 6 && L.d < (S.lg.r >= S.lg.fx.length ? 3 : LBR.filter(r => S.lg.r >= r).length) * 2; },
+  llDue: () => { const S = G.S, L = S.ll; return !!L && L.d < 6 && L.d < (S.lg.r >= S.lg.fx.length ? 3 : LBR.filter(r => S.lg.r >= G.vid(r)).length) * 2; },
   llFix() { const L = G.S.ll; if (L.d < 6) return L.g.flatMap((g, k) => LRR[L.d].map(([a, b]) => ({ i: g[a], j: g[b], g: k }))); const H = L.ko?.[L.r]; return H ? H.map(x => ({ i: x[0], j: x[1] })) : []; },
   llTab: k => { const L = G.S.ll; return G.rank(L.g[k].map(i => L.tm[i])); },
   // Uttagna spelare från vår trupp

@@ -124,6 +124,75 @@ CLUBS.forEach(c => { for (const l of c.lm) { let b = LBY[l.n]; if (c.id === 'kff
 const TX = { bigben: 'Klockan slår och hela staden vet vad den är.', towerbridge: 'Bron som öppnar sig för båtarna.', wheel: 'Stan från ovan, ett varv i taget.', gurkan: 'Glas och stål över gamla kvarter.', palats: 'Vaktavlösning och långa korridorer.', capitol: 'Kupolen som syns från halva stan.', kyrka: 'Klockorna ringer in matchdagen.', domen: 'Tornen som tog flera hundra år att bygga.', duomo: 'Kupolen som resten av staden mäts mot.', porten: 'Här slutar segertåget.', gittertorn: 'Stål hela vägen upp.', slott: 'Murarna har stått emot det mesta.', teleborg: 'Ett slott med egna spökhistorier.', ruin: 'Stenarna minns mer än vi gör.', hamn: 'Båtar, måsar och frukostkaffe.', hangbro: 'Vajrarna sjunger när det blåser.', valvbro: 'Fansen går över på väg till matchen.', archbridge: 'Stålbågen in till stan.', market: 'Mat från hela trakten.', oldtown: 'Trånga gränder och stora drömmar.', beach: 'Sand mellan tårna efter säsongen.', furnace: 'Jobben som skapade klubben.', mine: 'Schaktet där farfar slet.', park: 'Söndagspromenad och vila.', clock2: 'Hit går guldtåget en dag.', kulturkv: 'Nytt, djärvt och omdiskuterat.', hall: 'Konserter, mässor och museum.', sluss: 'Kanalbåtar i maklig takt.', berg: 'Utsikten är värd svetten.', funicular: 'Vagnen upp till utsikten.', needle: 'Utsikt över hela regionen.', fort: 'Murar tjocka som hus.', fyr: 'Lyser hem båtarna.', crane: 'Varvet som byggde världens fartyg.', ship: 'Segelfartyget som blev museum.', staty: 'Statyn där alla stämmer träff.', square: 'Kaffe, duvor och matchsnack.', moriskan: 'Kupoler som i en saga.', arenan: 'Arkitektur att gå vilse i.', colosseum: 'Den allra första storarenan.', lutande: 'Lutar, men står kvar.', sagrada: 'Snart färdig, sägs det.', hus: 'Pampigt utanpå och högt i tak.', station: 'Här kliver bortafansen av.', pier: 'Nöjen längst ut på bryggan.', utower2: 'Tegel, skorstenar och ny tid.', gate: 'Stadens gamla port.', column: 'Pelaren mitt i stan.', transporter: 'Bron där vagnen hänger i vajrar.', spinnaker: 'Vitt segel över hamnen.', hogar: 'Kullar äldre än staden.', godset: 'Herrgård med stora ägor.', skrapan: 'Högst i stan.', angverk: 'Kraftverket som fick nytt liv.', kaknas: 'Sändarmasten som blev en symbol.', dome: 'Mosaik, kakel och valv.', master: 'Vinden gör jobbet.', keep: 'Medeltida och orubblig.', bath: 'Bad och badrock.', lighthouse: 'Fyren som vaktat hamnen länge.', palatsc: '', forsen: 'Vattnet dånar dygnet runt.', karnan: 'Tornet som såg allt.', hbgradhus: 'Torn och tinnar i rött tegel.', clock: 'Klockan över kajen.', dock: 'Tegelmagasinen vid vattnet.', kalmardom: 'Barock i varm sten.', gustavianum: 'Lärdom under kupolen.' };
 const LON = 'Big Ben:bigben|Tower Bridge:towerbridge|London Eye:wheel|Gurkan i City:gurkan|St Paul’s:capitol|Buckingham Palace:palats', lon = a => a + '|' + LON.split('|').slice(0, 6 - a.split('|').length).join('|');
 const UT = {
+  // Klubbar som kom till när de två högsta serierna fick rätt antal lag 2026/27
+  ...Object.fromEntries(`Manchester United=Rådhuset:clock2|Domkyrkan:kyrka:s|Beetham Tower:skrapan|Kajerna i Salford:hamn|Bomullsspinneriet:utower2|Centralbiblioteket:capitol
+Burnley=Rådhuset:clock2|Kanalen:sluss|Bomullsspinneriet:utower2|Radhusgatorna:oldtown|Pendle Hill:berg|Towneley Hall:teleborg
+Blackburn Rovers=Domkyrkan:kyrka:s|Drottning Victoria:staty|Kanalen:sluss|Bomullsspinneriet:utower2|Corporation Park:park|Darwen-tornet:utsikt
+Watford=Rådhuset:capitol|Cassiobury Park:park|Kanalen:sluss|St Mary’s:kyrka|Filmstudion:hall|Viadukten:valvbro
+Bayer Leverkusen=Bayer-korset:wheel|Slottet Morsbroich:slott|Vattentornet:brick|Rhenbron:hangbro|Kemiparken:angverk|Neulandpark:park
+FC Augsburg=Rådhuset:clock2|Perlachturm:karnan|Fuggerei:oldtown|Domkyrkan:kyrka|Röda porten:gate|Eiskanal:forsen
+TSG Hoffenheim=Teknikmuseet:flygtorn|Borgen Steinsberg:karnan|Badparadiset:bath|Sunnisheim-klostret:kyrka|Torget:square|Vinbergen:berg
+SC Paderborn=Domkyrkan:kyrka|Rådhuset:clock2|Paderkällorna:forsen|Slottet Neuhaus:slott|Datormuseet:kulturkv|Kejsarpfalzet:ruin
+SV Elversberg=Gruvtornet:mine|Galgenbergturm:utsikt|Kyrkan i Spiesen:kyrka|Järnverket i Völklingen:furnace|Skogsparken:park|Torget:square
+Arminia Bielefeld=Sparrenburg:karnan|Rådhuset:clock2|Kunsthalle:kulturkv|Bakpulverfabriken:utower2|Nicolaikyrkan:kyrka|Teutoburgerskogen:berg
+VfL Bochum=Gruvmuseet:mine|Jahrhunderthalle:hall|Planetariet:dome|Järnvägsmuseet:station|Propsteikirche:kyrka|Ruhrdalen:park
+Eintracht Braunschweig=Borgen Dankwarderode:keep|Lejonet:staty|Slottet:palats|Domkyrkan:kyrka:t|Happy Rizzi House:kulturkv|Magniviertel:oldtown
+Energie Cottbus=Jugendteatern:hus|Pyramiden i Branitz:heap|Spremberger Turm:karnan|Oberkirche:kyrka|Altmarkt:square|Spreewald:hamn
+Darmstadt 98=Bröllopstornet:brick|Ryska kapellet:dome|Residensslottet:palats|Ludwigspelaren:column|Waldspirale:kulturkv|Borgen Frankenstein:ruin
+Greuther Fürth=Rådhuset:clock2|Stadsteatern:hus|Grüner Markt:square|St. Michael:kyrka|Centaurfontänen:staty|Stadsparken:park
+Hannover 96=Nya rådhuset:capitol|Herrenhausen:palats|Marktkirche:kyrka:m|Waterloopelaren:column|Maschsee:beach|Operan:hus
+1. FC Heidenheim=Slottet Hellenstein:slott|Brenzkällan:forsen|Michaelskirche:kyrka|Maskinfabriken:angverk|Borgruinen:ruin|Ostalb-skogen:berg
+1. FC Kaiserslautern=Betzenberg:berg|Rådhuset:skrapan|Stiftskirche:kyrka:t|Fruchthalle:hus|Barbarossas borg:ruin|Japanska trädgården:park
+Karlsruher SC=Slottet:palats:g|Pyramiden:heap|Turmberg:funicular|ZKM:kulturkv|Djurparken:zoo|Rhenhamnen:crane
+Holstein Kiel=Rådhuset:clock2|Varvet:crane|Kielkanalen:sluss|Fyren i Holtenau:fyr:r|Segelhamnen:hamn|Norgefärjan:ferry
+1. FC Magdeburg=Domkyrkan:domen|Gröna citadellet:kulturkv|Jahrtausendturm:utsikt|Vattenbron:langbro|Den gyllene ryttaren:horse|Elbekajen:hamn
+VfL Osnabrück=Domkyrkan:kyrka:t|Rådhuset:clock2|Slottet:palats|Heger Tor:porten|Felix-Nussbaum-Haus:kulturkv|Gamla stan:oldtown
+Alavés=Santa María:kyrka:t|Virgen Blanca:square|Gamla stan:oldtown|Artium:kulturkv|Salburua:swans|Nya katedralen:kyrka:s
+Elche=Palmlunden:park|Santa María:dome|Calahorra-tornet:karnan|Altamira-palatset:slott|Skofabriken:utower2|Stranden:beach
+Levante UD=Vetenskapsstaden:kulturkv|Torres de Serranos:gate|Mercado Central:market|Miguelete:kyrka:g|Malvarrosa:beach|El Cabanyal:oldtown
+Racing Santander=Palacio de la Magdalena:palats|El Sardinero:beach|Centro Botín:kulturkv|Domkyrkan:kyrka:t|Cabo Mayor:fyr|Hamnen:hamn
+Albacete=Tjurarenan:colosseum|Feria-porten:porten|Domkyrkan:kyrka:t|Pasaje de Lodares:gate|Väderkvarnen:mill|Knivmuseet:hus
+UD Almería=Alcazaba:keep|Cable Inglés:pier|Domkyrkan:fort|Westernstaden:western|Cabo de Gata:fyr|Stranden:beach
+FC Andorra=Caldea-spaet:gurkan|Santa Coloma:rundkyrka|Casa de la Vall:hus|Skidbackarna:slalom|Pyrenéerna:berg|Gamla bron:valvbro
+Burgos CF=Katedralen:domen|Arco de Santa María:gate|El Cid:horse|Borgen:ruin|Evolutionsmuseet:kulturkv|Stenbron:valvbro
+Cádiz CF=Katedralen:capitol|Torre Tavira:utsikt|La Caleta:beach|San Sebastián:fort|La Pepa-bron:hangbro|Gamla stan:oldtown
+CD Castellón=El Fadrí:karnan|Domkyrkan:kyrka|Marknaden:market|Fyren:fyr|Stranden:beach|Kakelfabriken:furnace
+Celta Fortuna=Castro-borgen:fort|Hamnen:crane|Rande-bron:bridge|Cíes-öarna:beach|Gamla stan:oldtown|Fiskmarknaden:market
+AD Ceuta=Kungliga murarna:ringmur|Monte Hacho:fort|Drakhuset:hus|Medelhavsparken:bath|Färjeläget:ferry|Domkyrkan:kyrka:t
+SD Eibar=Vapenmuseet:utower2|San Andrés:kyrka|Arrate:berg|Cykelfabriken:angverk|Rådhuset:clock2|Torget:square
+CD Eldense=Borgen:ruin|Skofabriken:utower2|Santa Ana:dome|Castelar-teatern:hus|Bolón-berget:berg|Torget:square
+Girona=Katedralen:kyrka:s|Husen vid Onyar:stenstad|Eiffelbron:archbridge|Stadsmuren:ringmur|Arabiska baden:dome|Sant Feliu:kyrka
+UD Las Palmas=Santa Ana:kyrka:t|Las Canteras:beach|Columbus hus:hus|Auditoriet:konserthus|Hamnen:crane|Vulkanen:berg
+CD Leganés=San Salvador:kyrka|Universitetet:hus|Plaza de España:square|Fjärilsparken:park|Puerta de Alcalá:porten|Kungliga slottet:palats:v
+Mallorca=La Seu:domen|Almudaina:slott|Bellver:fort|Väderkvarnarna:mill|Tåget till Sóller:station|Playa de Palma:beach
+Real Oviedo=Katedralen:kyrka:s|Santa María del Naranco:rundkyrka|Campoamor:hus|Cidergatan:pubrow|Naranco-berget:berg|Kongresshuset:kulturkv
+Real Sociedad B=La Concha:beach|Monte Igueldo:funicular|Domkyrkan:kyrka:s|Rådhuset:clock2|Kursaal:kulturkv|Gamla stan:oldtown
+CE Sabadell=Vattentornet:brick|Textilfabriken:utower2|Marknaden:market|Sant Fèlix:kyrka|Flygplatsen:flygtorn|Parc Catalunya:park
+Sporting Gijón=Laboral-universitetet:palats|San Lorenzo:beach|Cimavilla:oldtown|Marinan:hamn|Flaskträdet:staty|San Pedro:kyrka
+CD Tenerife=Auditoriet:konserthus|Teide:berg|La Concepción:kyrka|Las Teresitas:beach|Karnevalstorget:square|Hamnen:crane
+Real Valladolid=San Pablo:kyrka:t|Katedralen:kyrka:s|Plaza Mayor:square|Campo Grande:park|Kavalleriakademin:palats|Vinkullarna:berg
+Como=Duomo:duomo|Bergbanan till Brunate:funicular|Volta-templet:gustavianum|Villa Olmo:palats|Comosjön:hamn|Porta Torre:gate
+Frosinone=Domkyrkan:kyrka|Amfiteatern:colosseum|Hissen till gamla stan:funicular|Ciociaria-bergen:berg|Torget:square|Villa Comunale:palats
+Lecce=Santa Croce:church:s|Amfiteatern:colosseum|Porta Napoli:porten|Duomo-torget:square|Kejsarens fästning:fort|Gamla stan:oldtown
+Monza=Villa Reale:palats|Autodromen:arenan|Duomo:kyrka:t|Arengario:karnan|Lejonbron:valvbro|Kungliga parken:park
+Sassuolo=Palazzo Ducale:palats|Kakelfabriken:furnace|Klocktornet:clock2|Piazza Garibaldi:square|San Giorgio:kyrka|Apenninerna:berg
+Arezzo=Piazza Grande:square|San Francesco:kyrka|Medici-fästningen:fort|Domkyrkan:kyrka:s|Akvedukten:valvbro|Riddarspelen:horse
+Ascoli=Piazza del Popolo:square|De hundra tornen:twin|Ponte di Solestà:valvbro|Domkyrkan:kyrka:t|Fortezza Pia:fort|Sibillinibergen:berg
+Avellino=Klocktornet:clock2|Domkyrkan:kyrka|Borgruinen:ruin|Montevergine:funicular|Vinkullarna:berg|Torget:square
+Benevento=Trajanusbågen:porten|Romerska teatern:ruin|Santa Sofia:rundkyrka|Rocca dei Rettori:slott|Likörfabriken:utower2|Domkyrkan:kyrka
+Carrarese=Marmorbergen:berg|Domkyrkan:church:s|Slottet Malaspina:slott|Piazza Alberica:square|Stranden i Marina:beach|Marmorhamnen:crane
+Catanzaro=Bisantis-bron:archbridge|Normandiska borgen:keep|Domkyrkan:kyrka|Bergbanan:funicular|Stranden i Lido:beach|Villa Margherita:park
+Cesena=Malatestiana-biblioteket:hus|Rocca Malatestiana:fort|Piazza del Popolo:square|Monte-klostret:capitol|Domkyrkan:kyrka|Ponte Vecchio:valvbro
+Cremonese=Torrazzo:karnan|Domkyrkan:kyrka:t|Baptisteriet:gustavianum|Fiolmuseet:hus|Nougatmarknaden:market|Po-kajen:hamn
+Empoli=Sant’Andrea:church:s|Lejontorget:square|Glasbruket:furnace|Porta Pisana:gate|Tornet i Vinci:karnan|Vinkullarna:berg
+Hellas Verona=Arenan:colosseum|Julias balkong:hus|Castelvecchio:slott|Ponte Pietra:valvbro|Torre dei Lamberti:karnan|Piazza delle Erbe:market
+Juve Stabia=Vesuvius:berg|Varvet:crane|Bergbanan till Faito:funicular|Borgen:keep|Villorna i Stabiae:ruin|Strandpromenaden:beach
+Mantova=Palazzo Ducale:slott|Palazzo Te:palats|Sant’Andrea:dome|San Lorenzo:rundkyrka|Sjöarna:swans|Piazza delle Erbe:square
+Modena=Ghirlandina:karnan|Domkyrkan:church:s|Bilmuseet:kulturkv|Palazzo Ducale:palats|Albinelli-marknaden:market|Piazza Grande:square
+Padova=Sant’Antonio:dome|Prato della Valle:square|Palazzo della Ragione:hus|Caffè Pedrocchi:capitol|La Specola:karnan|Botaniska trädgården:park
+Südtirol=Dolomiterna:berg|Linbanan till Ritten:funicular|Domkyrkan:kyrka:s|Walther-torget:square|Slottet Runkelstein:slott|Skidbackarna:slalom
+Vicenza=Basilica Palladiana:palats|La Rotonda:gustavianum|Teatro Olimpico:hus|Torre Bissara:karnan|Monte Berico:capitol|Piazza dei Signori:square
+Virtus Entella=Arkaderna:oldtown|Slottet:slott|Stranden:beach|Domkyrkan:capitol|Marinan:hamn|Portofino-fyren:fyr`.split('\n').map(r => { const i = r.indexOf('='); return [r.slice(0, i), r.slice(i + 1)]; })),
   Arsenal: lon('Alexandra Palace:hus'), Chelsea: lon('Battersea Power Station:angverk|Albert Bridge:hangbro'), Tottenham: lon('Bruce Castle:teleborg'), 'West Ham': lon('Victoria Dock:dock'), 'Crystal Palace': lon('Sändarmasten:gittertorn'), Fulham: lon('Putney Bridge:valvbro'), Brentford: lon('Kew Gardens:park|Ångmuseet:angverk'), Millwall: lon('Cutty Sark:ship'), 'Charlton Athletic': lon('Cutty Sark:ship|Observatoriet i Greenwich:gustavianum'), 'Queens Park Rangers': lon('Marknaden i Shepherd’s Bush:market'), 'AFC Wimbledon': lon('Väderkvarnen:mill'), 'Leyton Orient': lon('Olympiaparken:park'), Bromley: lon('Down House:godset'),
   'Manchester City': 'Rådhuset:clock2|Domkyrkan:kyrka:s|Beetham Tower:skrapan|Kanalerna i Castlefield:sluss|Bomullsspinneriet:utower2|Centralbiblioteket:capitol', Everton: 'Mersey-färjan:ferry|Albert Dock:dock|Liver Building:clock|Radiotornet:needle|Katedralen:crown|St George’s Hall:porten',
   'Aston Villa': 'Aston Hall:teleborg|Biblioteket:kulturkv|BT-tornet:kaknas|Kanalerna:sluss|Rådhuset med pelarna:porten|St Philip’s:kyrka', 'Leeds United': 'Rådhuset:capitol|Corn Exchange:dome|Kirkstall Abbey:ruin|Kanalen:sluss|Kirkgate Market:market|Royal Armouries:kulturkv', Brighton: 'Royal Pavilion:moriskan|Palace Pier:pier|Utsiktstornet:needle|The Lanes:oldtown|Kiselstranden:beach|Pariserhjulet:wheel',

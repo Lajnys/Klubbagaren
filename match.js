@@ -113,7 +113,7 @@ Object.assign(G, {
   endMatch(m) {
     const S = G.S, res = Math.sign(m.g[0] - m.g[1]); G.rate_(m); { const X = S.xs?.s === S.season ? S.xs : S.xs = { s: S.season, n: 0, f: 0, a: 0, g: 0, c: 0 }; X.n++; X.f += m.xg[0]; X.a += m.xg[1]; X.g += m.g[0]; X.c += m.g[1]; } G.m_ = m; const out = base_.endMatch(m); G.m_ = null; if (S.nx?.n === m.opp.n) S.nx = null;
     S.mor = clamp((S.mor || 0) + (res ? res * (m.db ? 2 : 1) : -Math.sign(S.mor || 0)), -5, 5);
-    const c = { v: 0, n: .06, h: .3 }[S.tr || 'n'] + (S.tr === 'v' ? 0 : .04 * G.lvl('gym')); if (R() < c) { const a = S.pl.filter(p => m.used.includes(p.id) && p.sk < Math.min(p.pot, G.skCap())); if (a.length) { const p = G.grow(a); G.up(p); out.tr = p.n; } }
+    const c = { v: 0, n: .06, h: .3 }[S.tr || 'n'] + (S.tr === 'v' ? 0 : .04 * G.lvl('gym')) * Math.min(1, 26 / S.lg.fx.length); if (R() < c) { const a = S.pl.filter(p => m.used.includes(p.id) && p.sk < Math.min(p.pot, G.skCap())); if (a.length) { const p = G.grow(a); G.up(p); out.tr = p.n; } }
     if (m.k === 'L') out.farm = G.farmTick(); return out;
   },
   // Prat med en spelare efter matchen, en gång per match
