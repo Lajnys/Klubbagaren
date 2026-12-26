@@ -63,8 +63,8 @@ Object.assign(G, {
   },
   // ---- Under ----
   minute(m) {
-    G.cards(m); G.hurt(m); const S = G.S, a = m.me * .87 ** m.rd[0] * (1 + (m.home && !m.neu ? .05 + .01 * S.staff.klack + (m.hem || 0) : 0) + m.cheer * (m.db ? .16 : .12) + m.talk + m.mid + (m.min > 65 ? m.ko : 0)), b = m.op * .87 ** m.rd[1], T = [[.72, .68], [1, 1], [1.38, 1.36]][m.tac], q = (a / b) ** (m.db ? 1.45 : 1.7);
-    let e = null; if (R() < .062 * q * T[0] * m.at * m.dA) e = { s: 0 }; else if (R() < .062 / q * T[1] * m.cn * m.dC * (m.plan === 'press' && m.min > 70 ? 1.12 : 1)) e = { s: 1 }; if (!e) return null;
+    G.cards(m); G.hurt(m); const S = G.S, a = m.me * .87 ** m.rd[0] * (1 + (m.home && !m.neu ? .05 + .01 * S.staff.klack + (m.hem || 0) : 0) + m.cheer * (m.db ? .16 : .12) + m.talk + m.mid + (m.min > 65 ? m.ko : 0)), b = m.op * .87 ** m.rd[1], T = [[.72, .68], [1, 1], [1.38, 1.36]][m.tac], L = Math.log(a / b) * (m.db ? 1.45 : 1.7), q = Math.exp(1.1 * Math.tanh(L / 1.1)); // klart bättre lag vinner stort, men inte hur stort som helst
+    let e = null; if (R() < .057 * q * T[0] * m.at * m.dA) e = { s: 0 }; else if (R() < .07 / q * T[1] * m.cn * m.dC * (m.plan === 'press' && m.min > 70 ? 1.12 : 1)) e = { s: 1 }; if (!e) return null;
     // En del lägen blir avgörande lägen: straff, frispark, friläge, eller straff emot
     if (!e.s && m.mos < 4 && R() < (m.fast ? .42 : .3)) { const z = R(); e.mo = z < .14 ? 'P' : z < (m.fast ? .6 : .46) ? 'F' : 'O'; e.g = R() < { P: .76, F: .2, O: .36 }[e.mo]; m.mos++; } else if (e.s && R() < .07) { e.mo = 'X'; e.g = R() < .72; }
     e.i = e.s ? G.wpick((m.plan === 'mark' ? [18, 26, 20, 16, 12] : [36, 25, 17, 13, 9]).map((w, j) => m.oo?.[10 - j] ? 0 : w)) : G.shooter(m, e.mo); e.x = XGM[e.mo] || .3 * (.25 + 1.5 * R()); if (!e.mo) { const p = !e.s && m.lu[e.i].p; e.g = R() < e.x * (p ? clamp(.5 + .45 * G.a(p, 'st') / Math.max(1, p.sk), .8, 1.2) : 1); } G.shotx(m, e); m.sh[e.s]++; if (e.g || R() < .4) { m.so[e.s]++; m.sl[m.sl.length - 1].o = 1; } return e;
@@ -133,7 +133,7 @@ Object.assign(G, {
   loan(p) { const S = G.S, f = G.farmX(); if (!f || p.loan || S.pl.filter(q => q.loan).length >= 4 || S.pl.filter(q => !q.loan).length <= 11) return false; p.job = 0; p.loan = 'w'; p.lb = Math.max(0, (p.sk - f.x.st) / 11); f.x.st = +(f.x.st + p.lb).toFixed(1); return true; },
   recall(p) { const f = G.farmX(); if (f && p.lb) f.x.st = +(f.x.st - p.lb).toFixed(1); p.loan = 0; p.lb = 0; }, farmEnd() { for (const p of G.S.pl) if (p.loan) G.recall(p); G.S.farm = null; },
   loanYield(p) { const d = SITES.find(x => x.id === p.loan), l = Math.max(1, G.lvl(p.loan)); return Math.round(d.k * (.6 + p.sk / 14) * (1 + .6 * (l - 1)) * 2.5); },
-  farmTick() { const S = G.S, o = { w: 0, s: 0, t: 0, up: [] }; if (!S.farm) return null; for (const p of S.pl) if (p.loan) { const v = G.loanYield(p); S[p.loan] += v; o[p.loan] += v; if (R() < .16 && p.sk < p.pot) { G.up(p); o.up.push(p.n); } } return o; },
+  farmTick() { const S = G.S, o = { w: 0, s: 0, t: 0, up: [] }; if (!S.farm) return null; for (const p of S.pl) if (p.loan) { const v = G.loanYield(p); S[p.loan] += v; o[p.loan] += v; if (R() < .16 && p.sk < G.top(p)) { G.up(p); o.up.push(p.n); } } return o; },
   // ---- Säsong ----
   newSeason() { const S = G.S; S.mg = { L: {}, C: {}, E: {} }; S.nx = null; for (const p of S.pl) { p.y = {}; p.st = { m: 0, g: 0, r: 0 }; } base_.newSeason(); },
   endSeason() {

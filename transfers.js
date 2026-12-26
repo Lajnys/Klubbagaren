@@ -24,7 +24,7 @@ Object.assign(G, {
   // ---- Pengar ----
   kassa(n) { const x = G.ref(n); if (!x) return 0; return Math.max(0, Math.round(95 * 1.15 ** (x.st * 1.1) * (2 + hash(n) % 40 / 10)) + (G.S.tf.k[n] || 0)); }, pay(n, v) { if (G.dom(n)) G.S.tf.k[n] = Math.round((G.S.tf.k[n] || 0) + v); },
   ask_(p) { const i = G.squad(p.club).findIndex(q => q.id === p.id); return sig(G.value(p) * (G.listed(p.id) ? 1 : i < 3 ? 1.55 : i < 11 ? 1.25 : 1) * (derbyOf(G.club.id, p.club) ? 1.2 : 1)); },
-  want: p => p.sk <= G.base(Math.min(8, G.S.tier)) * 1.4 + 3 || G.rk() > 8, // spelaren måste vilja komma
+  want: p => p.sk <= G.base(Math.min(8, G.S.tier)) * 1.25 + 2 || G.rk() > 8, // spelaren måste vilja komma
   shift(n, d) { for (const x of G.refs(n)) x.st = +Math.max(3, x.st + d).toFixed(1); },
   // Flyttar ut en spelare och ger tillbaka honom som vanlig spelare
   take(p) { const T = G.S.tf, n = p.club, st = G.ref(n)?.st || p.sk; if (p.raw) { T.i[n] = T.i[n].filter(q => q.id !== p.raw); if (!T.i[n].length) delete T.i[n]; } else { const e = G.gen(n, p.j); (T.o[n] ||= {})[p.j] = [e.g, e.r + 1]; T.ls = T.ls.filter(l => l[0] !== n || l[1] !== p.j); } if (p.raw || p.j < 11) G.shift(n, -Math.max(0, p.sk - st * .9) / 11 * .7); return { n: p.n, pos: p.pos, sp: p.sp, ft: p.ft, sk: p.sk, pot: p.pot, age: p.age, at: [...p.at], cm: p.cm, kg: p.kg, id: ++pid, job: 0 }; },
