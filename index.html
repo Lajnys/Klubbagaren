@@ -53,7 +53,7 @@ nav button:active,.btn:active{transform:translateY(2px)}
 /* Paneler */
 #sheet{position:fixed;inset:auto 0 0;z-index:5;max-width:640px;margin-inline:auto;background:#fff;border-radius:20px 20px 0 0;height:min(74%,680px);display:flex;flex-direction:column;box-shadow:0 -6px 30px #0003;transform:translateY(105%);visibility:hidden;transition:transform .22s,visibility .22s}
 #sheet.on{transform:none;visibility:visible}#sheet.low{height:auto;max-height:74%}
-#sheet header{display:flex;align-items:center;gap:8px;padding:12px 8px 8px 18px}#sheet h2{flex:1;font-size:23px}
+#sheet header{display:flex;align-items:center;gap:10px;padding:12px 8px 8px 14px}.mb{position:sticky;top:0;height:0;z-index:3;text-align:left}.mb .bk{position:relative;top:-8px;left:-6px;box-shadow:0 0 0 3px #fff}#modal .mb+h2{padding-inline:42px;min-height:32px}#sheet h2{flex:1;font-size:23px}
 .x{width:44px;height:44px;display:grid;place-items:center;font-size:20px}
 .tabs{display:flex;gap:6px;padding:0 16px 10px}.tabs button{font-size:14.5px;padding:0 3px;flex:1 1 auto;min-height:44px;border-radius:12px;background:var(--soft);font-weight:600}.tabs button.on{background:var(--a);color:var(--on)}
 #body{overflow-y:auto;overscroll-behavior:contain;padding:0 16px calc(var(--sb) + 18px);flex:1;touch-action:pan-y}
@@ -175,18 +175,18 @@ div.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;text-align:left;
 <div id="side" hidden><button data-a="skap" id="cab" aria-label="Prisskåpet"></button><button id="all" data-a="all" aria-label="Samla in alla intäkter"></button><button data-a="rot" id="rot" aria-label="Vrid kartan"></button></div>
 <div id="dock" hidden><button id="quest" data-a="quest"></button><nav id="nav"></nav></div>
 <div id="mt" hidden></div>
-<section id="sheet" role="dialog" aria-label="Panel"><header><h2 id="st"></h2><button class="x" data-a="close" aria-label="Stäng"></button></header><div class="tabs" id="tabs"></div><div id="body"></div></section>
+<section id="sheet" role="dialog" aria-label="Panel"><header><button class="bk" id="bak" data-a="bak" aria-label="Tillbaka"></button><h2 id="st"></h2><button class="x" data-a="close" aria-label="Stäng"></button></header><div class="tabs" id="tabs"></div><div id="body"></div></section>
 <div id="mini" hidden role="dialog" aria-label="Avgörande läge"></div><div id="boom" hidden></div><div id="toast" role="status"></div>
 <div id="modal" hidden role="dialog" aria-modal="true"></div>
-<script src="engine.js?v=9475da8ec6"></script><script src="names.js?v=9475da8ec6"></script><script src="teams.js?v=9475da8ec6"></script><script src="data.js?v=9475da8ec6"></script><script src="clubs.js?v=9475da8ec6"></script><script src="match.js?v=9475da8ec6"></script>
-<script src="players.js?v=9475da8ec6"></script>
-<script src="transfers.js?v=9475da8ec6"></script>
-<script src="serier.js?v=9475da8ec6"></script>
-<script src="kontrakt.js?v=9475da8ec6"></script>
-<script src="europa.js?v=9475da8ec6"></script>
-<script src="taktik.js?v=9475da8ec6"></script>
-<script src="klubbar.js?v=9475da8ec6"></script>
-<script src="landslag.js?v=9475da8ec6"></script><script src="dm.js?v=9475da8ec6"></script>
-<script src="models.js?v=9475da8ec6"></script><script src="stad.js?v=9475da8ec6"></script><script src="platser.js?v=9475da8ec6"></script><script src="orter.js?v=9475da8ec6"></script><script src="miljo.js?v=9475da8ec6"></script><script src="game.js?v=9475da8ec6"></script><script>const VER="9475da8ec6"</script><script src="webb.js?v=9475da8ec6"></script>
+<script src="engine.js?v=eb4684cf03"></script><script src="names.js?v=eb4684cf03"></script><script src="teams.js?v=eb4684cf03"></script><script src="data.js?v=eb4684cf03"></script><script src="clubs.js?v=eb4684cf03"></script><script src="match.js?v=eb4684cf03"></script>
+<script src="players.js?v=eb4684cf03"></script>
+<script src="transfers.js?v=eb4684cf03"></script>
+<script src="serier.js?v=eb4684cf03"></script>
+<script src="kontrakt.js?v=eb4684cf03"></script>
+<script src="europa.js?v=eb4684cf03"></script>
+<script src="taktik.js?v=eb4684cf03"></script>
+<script src="klubbar.js?v=eb4684cf03"></script>
+<script src="landslag.js?v=eb4684cf03"></script><script src="dm.js?v=eb4684cf03"></script>
+<script src="models.js?v=eb4684cf03"></script><script src="stad.js?v=eb4684cf03"></script><script src="platser.js?v=eb4684cf03"></script><script src="orter.js?v=eb4684cf03"></script><script src="miljo.js?v=eb4684cf03"></script><script src="game.js?v=eb4684cf03"></script><script>const VER="eb4684cf03"</script><script src="webb.js?v=eb4684cf03"></script>
 </body>
 </html>

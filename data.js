@@ -247,12 +247,13 @@ const G = {
     S.py = py; G.axberg();
   },
   newSeason() {
+    { const S = G.S, t = S.tier, k = S.py.findIndex(a => a.some(x => x.me)); if (k >= 0 && k !== t) { const i = S.py[k].findIndex(x => x.me), j = S.py[t].length - 1, a = S.py[k][i]; S.py[k][i] = S.py[t][j]; S.py[t][j] = a; } } // skydd: vi ska alltid ligga i den serie vi spelar i
     G.fyll(); const S = G.S, c = G.club, t = S.tier, zero = x => ({ ...x, w: 0, d: 0, l: 0, gf: 0, ga: 0 }), n = G.size(t);
     S.lg = { r: 0, last: null, tm: [{ me: 1, n: c.n }, ...S.py[t].filter(x => !x.me)].map(zero) };
     const a = shuf([...Array(n).keys()]), rs = []; for (let r = 0; r < n - 1; r++) { rs.push(Array.from({ length: n / 2 }, (_, i) => { const p = [a[i], a[n - 1 - i]]; return (i ? i % 2 : r % 2) ? p.reverse() : p; })); a.splice(1, 0, a.pop()); }
     const o = [...rs.filter((_, i) => i % 2 === 0), ...rs.filter((_, i) => i % 2)]; S.lg.fx = [...o, ...o.map(r => r.map(p => [p[1], p[0]]))]; S.sp = null; S.kv = S.fin = S.kx = null; S.rep = {}; S.sct = []; G.initOth();
     S.eu = S.euN ? G.newEu(S.euN.c, S.euN.q) : null; S.euN = null;
-    S.dc = { r: 0, s: 'in', ties: [] }; G.cupDraw([]); while (!S.dc.ties.some(x => x.includes(c.n))) G.cupDraw(G.cupWin());
+    S.dc = { r: 0, s: 'in', ties: [] }; G.cupDraw([]); for (let i = 0; i < 4 && !S.dc.ties.some(x => x.includes(c.n)); i++) G.cupDraw(G.cupWin()); if (!S.dc.ties.some(x => x.includes(c.n))) S.dc.s = 'x';
     const k = G.rk(), base = 330 * 2.75 ** k, nm = shuf(SPONS[Math.min(2, Math.floor(t / 4))]);
     S.so = [{ n: nm[0], k: 'm', v: Math.round(base), d: 'per match, vad som än händer' }, { n: nm[1], k: 'w', v: Math.round(base * 2.1), d: 'för varje vinst' }, { n: nm[2], k: 'u', v: Math.round(base * n * 3), d: 'om ni kommer topp två i serien' }];
   },
