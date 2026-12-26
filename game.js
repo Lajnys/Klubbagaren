@@ -118,16 +118,23 @@ let goal = null; const home = () => ({ x: 0, z: 2, yaw: .5, pitch: .8, dist: inn
 const flyTo = (o, q = .1) => { goal = { ...o, q }; }; const clampCam = () => { const c = E.cam; c.x = clamp(c.x, -44, 44); c.z = clamp(c.z, -50, 52); c.dist = clamp(c.dist, 34, 190); };
 const ptr = new Map(); let moved = 0, pinch = 0, ang = 0, down = false;
 addEventListener('pointerdown', () => down = true, true); for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => setTimeout(() => down = false, 60), true);
-cv.addEventListener('pointerdown', e => { if (!G.S || match) return; cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) moved = 0; pinch = 0; goal = null; });
-cv.addEventListener('pointermove', e => {
-  const o = ptr.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY]; moved += Math.abs(n[0] - o[0]) + Math.abs(n[1] - o[1]);
+// Webbläsaren kan tappa bort att ett finger har lyfts. Då glömmer vi alla fingrar, och de som ligger kvar tas in igen när de rör sig.
+let drog = 0; const slapp = () => { ptr.clear(); pinch = 0; };
+const ner = e => { if (!G.S || match) return; if (e.isPrimary) slapp(); if (e.currentTarget === cv) try { cv.setPointerCapture(e.pointerId); } catch { } ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) moved = 0; pinch = 0; goal = null; };
+cv.addEventListener('pointerdown', ner); $('pins').addEventListener('pointerdown', ner);
+for (const n of ['touchstart', 'touchend', 'touchcancel']) addEventListener(n, e => { const k = e.touches.length; if (ptr.size > k) slapp(); if (!k) setTimeout(() => { if (!ptr.size) down = false; }, 60); }, { capture: true, passive: true });
+for (const n of ['blur', 'pagehide', 'pageshow', 'orientationchange']) addEventListener(n, () => { slapp(); down = false; }); document.addEventListener('visibilitychange', () => { slapp(); down = false; });
+for (const n of ['gesturestart', 'gesturechange']) document.addEventListener(n, e => e.preventDefault(), { passive: false }); cv.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+addEventListener('click', e => { if (performance.now() - drog < 350 && e.target.closest?.('.pin')) { e.stopPropagation(); e.preventDefault(); } }, true);
+addEventListener('pointermove', e => {
+  if (!G.S || match) return; const o = ptr.get(e.pointerId), n0 = [e.clientX, e.clientY]; if (e.pointerType === 'mouse' && !e.buttons) return void ptr.delete(e.pointerId); if (!o) { if (e.target === cv && e.buttons) { ptr.set(e.pointerId, n0); pinch = 0; moved = 99; } return; } const n = [e.clientX, e.clientY]; moved += Math.abs(n[0] - o[0]) + Math.abs(n[1] - o[1]);
   if (ptr.size === 1) { const a = E.ground(...o), b = E.ground(...n); E.cam.x += clamp(a[0] - b[0], -8, 8); E.cam.z += clamp(a[1] - b[1], -8, 8); }
   ptr.set(e.pointerId, n);
-  if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), g = Math.atan2(a[1] - b[1], a[0] - b[0]); if (pinch) { E.cam.dist *= pinch / d; let q = g - ang; if (q > 3) q -= 6.283; if (q < -3) q += 6.283; E.cam.yaw += q; } pinch = d; ang = g; moved = 99; }
+  if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), g = Math.atan2(a[1] - b[1], a[0] - b[0]); if (pinch && d > 1) { E.cam.dist *= pinch / d; let q = g - ang; if (q > 3) q -= 6.283; if (q < -3) q += 6.283; E.cam.yaw += q; } pinch = d; ang = g; moved = 99; }
   clampCam(); E.view();
 });
-const lift = e => { if (!ptr.delete(e.pointerId)) return; pinch = 0; if (e.type === 'pointerup' && moved < 9 && !ptr.size) { if ($('sheet').classList.contains('on')) return close(); const [x, z] = E.ground(e.clientX, e.clientY); let best = null, bd = 1.150; for (const id in POS) { if (gomd(G.club, id) || id[0] === 'l' && id.length > 1 && id[1] <= '9' && +id.slice(1) >= G.club.lm.length) continue; const d = Math.hypot(POS[id][0] - x, POS[id][1] - z) / (RAD(id) + 1); if (d < bd) { bd = d; best = id; } } if (best) tapB(best); } };
-cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+const lift = e => { if (!ptr.delete(e.pointerId)) return; pinch = 0; if (moved >= 9) drog = performance.now(); if (e.type === 'pointerup' && e.target === cv && moved < 9 && !ptr.size) { if ($('sheet').classList.contains('on')) return close(); const [x, z] = E.ground(e.clientX, e.clientY); let best = null, bd = 1.150; for (const id in POS) { if (gomd(G.club, id) || id[0] === 'l' && id.length > 1 && id[1] <= '9' && +id.slice(1) >= G.club.lm.length) continue; const d = Math.hypot(POS[id][0] - x, POS[id][1] - z) / (RAD(id) + 1); if (d < bd) { bd = d; best = id; } } if (best) tapB(best); } };
+addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
 cv.addEventListener('wheel', e => { e.preventDefault(); if (!G.S || match) return; goal = null; E.cam.dist *= Math.exp(clamp(e.deltaY, -80, 80) * .003); clampCam(); }, { passive: false });
 addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 
