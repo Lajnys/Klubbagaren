@@ -384,6 +384,7 @@ addEventListener('click', e => { if (!e.isTrusted || !lasPa() || !e.target.close
 let mcb = null; const ask = (title, text, opts, cb, bk) => { mcb = cb; const av = opts.findIndex(o => /^(Avbryt|Behåll|Tillbaka till omg)/.test(o[0])); if (!bk && av >= 0) bk = () => mcb?.(av); modal(`<h2>${title}</h2>${text}<div class="opts">${opts.map((o, i) => `<button class="${opts.length === 1 ? 'pri' : ''}" data-a="opt:${i}">${o[0]}${o[1] ? `<small>${o[1]}</small>` : ''}</button>`).join('')}</div>`, bk); };
 
 function tapB(id) { const con = G.S.con.find(x => x.id === id); if (con) return A.hurry(id); if (G.S.b[id]?.p > 5) A.get(id); sel = id; flyTo({ x: POS[id][0], z: POS[id][1] + (innerWidth < innerHeight ? 9 : 4), dist: id === 'arena' ? 84 : 62 }); open('b'); }
+let klara = []; // byggen som blev klara medan fliken låg i bakgrunden, kartan ritas om när den syns igen
 function finished(d) { if (G.news) { toast(G.news); snd.done(); G.news = ''; if (cur_ === 'pre' && pre) pre = G.match(pre.tac); } for (const x of d) { const n = G.def(x.id).n; toast(x.l > 1 ? `${n} är nu nivå ${x.l}` : `${n} står klar`); snd.done(); } if (d.length) { sync(); save(); } }
 const pl = id => G.S.pl.find(p => p.id === +id);
 const A = {
@@ -703,9 +704,9 @@ function frame(now) {
   if (match && tifo) tifoDraw(dt);
   if (match?.mini) miniTick(dt); else if (match) for (let i = 0; i < match?.sp; i++) { matchTick(dt); if (match?.pause) break; }
   if (!still || !lifeT) { life(t); lifeT = 1; } E.render(t);
-  if (G.S && !match) { drawPins(); if ((slow += dt) > .25) { slow = 0; finished(G.tick()); hud(); draw(); } } else if (!G.S || match) drawPins();
+  if (G.S && !match) { drawPins(); if ((slow += dt) > .25) { slow = 0; finished([...klara.splice(0), ...G.tick()]); hud(); draw(); } } else if (!G.S || match) drawPins();
 }
-requestAnimationFrame(frame); setInterval(() => { if (G.S) { if (!match) G.tick(); save(); saveCloud(); } }, 8000);
+requestAnimationFrame(frame); setInterval(() => { if (G.S) { if (!match) klara.push(...G.tick()); save(); saveCloud(); } }, 8000);
 setTimeout(() => { if (G.S && gast()) toast('Du spelar som gäst. Ta en sparkod under inställningar så kan du alltid komma tillbaka.', 7000); }, 18e4);
 // När spelet uppdateras laddas sidan om: ta med sparningen och gå rakt in i klubben igen
 { const h = window.claude?.hot; try { h?.snapshot?.(() => { save(); return { r: JSON.stringify(root), k: G.S?.club || null }; }); h?.ready?.(d => { if (!d?.r) return; slaIhop(JSON.parse(d.r)); if (d.k && !G.S && root.s[d.k]) { prev = clubOf(d.k); A.start(); } else visaHem(); }); } catch { } }
