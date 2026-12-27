@@ -11,7 +11,7 @@
 :root{color-scheme:light;--a:#15171a;--b:#fff;--on:#fff;--ink:#17191d;--mut:#5b626c;--line:#dfe3e7;--soft:#f1f3f5;--gold:#f2b81b;--go:#1f7a3f;--bad:#b3261e;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
 /* Har sidan ändå zoomats in får man nypa fritt för att komma ut igen */
-.zoomad,.zoomad *{touch-action:auto!important}#zut{position:fixed;left:0;top:0;z-index:99;transform-origin:0 0;background:#17191d;color:#fff;font-weight:700;font-size:16px;border-radius:99px;padding:14px 20px;white-space:nowrap;box-shadow:0 0 0 3px #fff}
+.zoomad,.zoomad *{touch-action:auto!important}.zoomad canvas{touch-action:pinch-zoom!important}#zut{position:fixed;left:0;top:0;z-index:99;transform-origin:0 0;background:#17191d;color:#fff;font-weight:700;font-size:16px;border-radius:99px;padding:14px 20px;white-space:nowrap;box-shadow:0 0 0 3px #fff}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:#cce3ed;color:var(--ink);font:500 16px/1.4 "Familjen Grotesk",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
@@ -180,15 +180,15 @@ div.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;text-align:left;
 <section id="sheet" role="dialog" aria-label="Panel"><header><button class="bk" id="bak" data-a="bak" aria-label="Tillbaka"></button><h2 id="st"></h2><button class="x" data-a="close" aria-label="Stäng"></button></header><div class="tabs" id="tabs"></div><div id="body"></div></section>
 <div id="mini" hidden role="dialog" aria-label="Avgörande läge"></div><div id="boom" hidden></div><div id="toast" role="status"></div>
 <div id="modal" hidden role="dialog" aria-modal="true"></div>
-<script src="engine.js?v=4c5f68a897"></script><script src="names.js?v=4c5f68a897"></script><script src="teams.js?v=4c5f68a897"></script><script src="data.js?v=4c5f68a897"></script><script src="clubs.js?v=4c5f68a897"></script><script src="match.js?v=4c5f68a897"></script><script src="ljud.js?v=4c5f68a897"></script>
-<script src="players.js?v=4c5f68a897"></script>
-<script src="transfers.js?v=4c5f68a897"></script>
-<script src="serier.js?v=4c5f68a897"></script>
-<script src="kontrakt.js?v=4c5f68a897"></script>
-<script src="europa.js?v=4c5f68a897"></script>
-<script src="taktik.js?v=4c5f68a897"></script>
-<script src="klubbar.js?v=4c5f68a897"></script>
-<script src="landslag.js?v=4c5f68a897"></script><script src="dm.js?v=4c5f68a897"></script>
-<script src="models.js?v=4c5f68a897"></script><script src="stad.js?v=4c5f68a897"></script><script src="platser.js?v=4c5f68a897"></script><script src="orter.js?v=4c5f68a897"></script><script src="miljo.js?v=4c5f68a897"></script><script src="game.js?v=4c5f68a897"></script><script>const VER="4c5f68a897"</script><script src="webb.js?v=4c5f68a897"></script>
+<script src="engine.js?v=d146a27256"></script><script src="names.js?v=d146a27256"></script><script src="teams.js?v=d146a27256"></script><script src="data.js?v=d146a27256"></script><script src="clubs.js?v=d146a27256"></script><script src="match.js?v=d146a27256"></script><script src="ljud.js?v=d146a27256"></script>
+<script src="players.js?v=d146a27256"></script>
+<script src="transfers.js?v=d146a27256"></script>
+<script src="serier.js?v=d146a27256"></script>
+<script src="kontrakt.js?v=d146a27256"></script>
+<script src="europa.js?v=d146a27256"></script>
+<script src="taktik.js?v=d146a27256"></script>
+<script src="klubbar.js?v=d146a27256"></script>
+<script src="landslag.js?v=d146a27256"></script><script src="dm.js?v=d146a27256"></script>
+<script src="models.js?v=d146a27256"></script><script src="stad.js?v=d146a27256"></script><script src="platser.js?v=d146a27256"></script><script src="orter.js?v=d146a27256"></script><script src="miljo.js?v=d146a27256"></script><script src="game.js?v=d146a27256"></script><script>const VER="d146a27256"</script><script src="webb.js?v=d146a27256"></script>
 </body>
 </html>

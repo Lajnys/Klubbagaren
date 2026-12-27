@@ -120,16 +120,23 @@ const ptr = new Map(); let moved = 0, pinch = 0, ang = 0, down = false;
 addEventListener('pointerdown', () => down = true, true); for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => setTimeout(() => down = false, 60), true);
 // Webbläsaren kan tappa bort att ett finger har lyfts. Då glömmer vi alla fingrar, och de som ligger kvar tas in igen när de rör sig.
 let drog = 0; const slapp = () => { ptr.clear(); pinch = 0; };
-const ner = e => { if (!G.S || match || zoomad) return; if (e.isPrimary) slapp(); if (e.currentTarget === cv) try { cv.setPointerCapture(e.pointerId); } catch { } ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) moved = 0; pinch = 0; goal = null; };
+const ner = e => { if (!G.S || match || zoomad && !e.isPrimary) return; if (e.isPrimary) slapp(); if (e.currentTarget === cv) try { cv.setPointerCapture(e.pointerId); } catch { } ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) moved = 0; pinch = 0; goal = null; };
 cv.addEventListener('pointerdown', ner); $('pins').addEventListener('pointerdown', ner);
 for (const n of ['touchstart', 'touchend', 'touchcancel']) addEventListener(n, e => { const k = e.touches.length; if (ptr.size > k) slapp(); if (!k) setTimeout(() => { if (!ptr.size) down = false; }, 60); }, { capture: true, passive: true });
 for (const n of ['blur', 'pagehide', 'pageshow', 'orientationchange']) addEventListener(n, () => { slapp(); down = false; }); document.addEventListener('visibilitychange', () => { slapp(); down = false; });
 for (const n of ['gesturestart', 'gesturechange']) document.addEventListener(n, e => { if (!zoomad) e.preventDefault(); }, { passive: false }); cv.addEventListener('touchmove', e => { if (e.cancelable && !zoomad) e.preventDefault(); }, { passive: false });
 // Webbläsaren har zoomat in hela sidan: ställ tillbaka den. Hjälper inte det går det att nypa ihop, eller trycka på knappen.
-let zoomad = false, zT = 0, zN = 0; const vv = window.visualViewport, vpm = document.querySelector('meta[name=viewport]'), vp0 = vpm?.content || '';
-const zUt = () => { if (!vpm) return; vpm.content = 'width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover'; scrollTo(0, 0); setTimeout(() => { vpm.content = vp0; zKoll(); }, 350); };
-const zKoll = () => { const z = !!vv && vv.scale > 1.02; if (z !== zoomad) { zoomad = z; slapp(); document.documentElement.classList.toggle('zoomad', z); } clearTimeout(zT); let k = $('zut'); if (!z) { zN = 0; k?.remove(); return; } if (zN < 2) { zT = setTimeout(() => { zN++; zUt(); }, 250); return; } if (!k) { k = document.createElement('button'); k.id = 'zut'; k.textContent = 'Zooma ut'; k.onclick = zUt; document.body.append(k); } k.style.transform = `translate(${vv.offsetLeft + 12 / vv.scale}px,${vv.offsetTop + vv.height * .45}px) scale(${1 / vv.scale})`; };
-vv?.addEventListener('resize', zKoll); vv?.addEventListener('scroll', zKoll);
+// Läget läses av hela tiden, eftersom webbläsaren inte alltid säger till när zoomen är borta. Bara en zoom som håller i sig räknas.
+let zoomad = false, zT = 0, zN = 0, zK = 0, zI = 0; const vv = window.visualViewport, vpm = document.querySelector('meta[name=viewport]'), vp0 = vpm?.content || '';
+const zUt = () => { if (!vpm) return; vpm.content = 'width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover'; scrollTo(0, 0); setTimeout(() => { vpm.content = vp0; }, 350); };
+const zKoll = () => {
+  if (!vv || document.hidden) { zT = 0; return; } const t = performance.now(), z = vv.scale > 1.02 && vv.width < document.documentElement.clientWidth * .985; let k = $('zut');
+  if (z) zT ||= t; else zT = zN = zK = zI = 0; const on = z && t - zT > 500; if (on !== zoomad) { zoomad = on; slapp(); down = false; document.documentElement.classList.toggle('zoomad', on); }
+  if (!on) return void k?.remove(); if (zN < 2) { if (t - zT > 700 + zN * 1200) { zN++; zUt(); } return; }
+  if (t - zT < 3200 || zK > 1 || t < zI) return void k?.remove(); // två tryck utan verkan: då ligger knappen inte kvar i vägen
+  if (!k) { k = document.createElement('button'); k.id = 'zut'; k.textContent = 'Zooma ut'; k.onclick = () => { zK++; zI = performance.now() + 3000; k.remove(); zUt(); }; document.body.append(k); } k.style.transform = `translate(${vv.offsetLeft + 12 / vv.scale}px,${vv.offsetTop + vv.height * .45}px) scale(${1 / vv.scale})`;
+};
+vv?.addEventListener('resize', zKoll); vv?.addEventListener('scroll', zKoll); setInterval(zKoll, 400);
 addEventListener('click', e => { if (performance.now() - drog < 350 && e.target.closest?.('.pin')) { e.stopPropagation(); e.preventDefault(); } }, true);
 addEventListener('pointermove', e => {
   if (!G.S || match) return; const o = ptr.get(e.pointerId), n0 = [e.clientX, e.clientY]; if (e.pointerType === 'mouse' && !e.buttons) return void ptr.delete(e.pointerId); if (!o) { if (e.target === cv && e.buttons) { ptr.set(e.pointerId, n0); pinch = 0; moved = 99; } return; } const n = [e.clientX, e.clientY]; moved += Math.abs(n[0] - o[0]) + Math.abs(n[1] - o[1]);
