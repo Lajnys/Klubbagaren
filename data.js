@@ -46,7 +46,7 @@ CLUBS.forEach(c => { if (c.lm.length < 10) c.lmT = [0, 1, 3, 5, 7, 8]; else c.lm
 const FAC = [
   { id: 'kiosk', n: 'Korvkiosken', t: 0, k: 1, d: 'Korv, kaffe och små slantar varje minut.' },
   { id: 'klubb', n: 'Klubbhuset', t: 0, k: .4, c: 5, d: 'Fler rum ger plats för fler medarbetare.' },
-  { id: 'plan', n: 'Träningsplanen', t: 0, k: 0, c: 4, d: 'Höjer hur bra dina spelare kan bli.' },
+  { id: 'plan', n: 'Träningsplanen', t: 0, k: 0, c: 4, d: 'Höjer hur bra dina spelare kan bli. Här skolas spelare också om till nya positioner.' },
   { id: 'krog', n: 'Restaurangen', t: 1, k: 1.2, d: 'Matgäster hela veckan, inte bara på matchdag.' },
   { id: 'cafe', n: 'Fiket', t: 1, k: .9, d: 'Kaffe, bulle och matchsnack från morgon till kväll.' },
   { id: 'shop', n: 'Souvenirbutiken', t: 2, k: 1.2, d: 'Halsdukar, tröjor och muggar.' },
