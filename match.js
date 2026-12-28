@@ -59,7 +59,7 @@ Object.assign(G, {
   },
   tune(m) { // räknar om styrka och lägen efter byten, formation och plan
     const F = FORMS[m.form], O = FORMS[m.opp.f] || FORMS['442'], P = PLANS[m.plan]; m.me = G.str(m.lu, m.fresh); { const L = m.lu.filter(x => x.p && x.p.pos !== 'MV'), av = k => L.length ? L.reduce((s, x) => s + G.a(x.p, k) / Math.max(1, x.p.sk), 0) / L.length : .8; m.ko = clamp((av('ko') - .8) * .2, -.05, .05); m.sn_ = clamp((av('sn') - .8) * .25, -.06, .06); m.pa = clamp((av('pa') - .75) * 30, -6, 6); } m.mid = clamp((F.s[1] - O.s[1]) * .022, -.045, .045) + (m.rep ? .03 : 0);
-    m.at = F.a * O.d * (O.s[0] < 4 && F.s[2] > 2 ? 1.06 : 1) * P.a * (m.plan === 'kontra' ? (m.op > m.me ? 1.1 : 1) + m.sn_ : 1); m.cn = F.d * O.a * (F.s[0] < 4 && O.s[2] > 2 ? 1.06 : 1) * P.c;
+    const [fa, fc] = G.formF(m.form, m.opp.f || '442', m.bl); m.at = fa * P.a * (m.plan === 'kontra' ? (m.op > m.me ? 1.1 : 1) + m.sn_ : 1); m.cn = fc * P.c;
   },
   // ---- Under ----
   minute(m) {
