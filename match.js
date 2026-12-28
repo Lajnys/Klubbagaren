@@ -66,8 +66,12 @@ Object.assign(G, {
     G.cards(m); G.hurt(m); const S = G.S, a = m.me * .87 ** m.rd[0] * (1 + (m.home && !m.neu ? .05 + .01 * S.staff.klack + (m.hem || 0) : 0) + m.cheer * (m.db ? .16 : .12) + m.talk + m.mid + (m.min > 65 ? m.ko : 0)), b = m.op * .87 ** m.rd[1], T = [[.72, .68], [1, 1], [1.38, 1.36]][m.tac], L = Math.log(a / b) * (m.k === 'C' ? 1.05 : m.db ? 1.45 : 1.7), q = Math.exp(1.1 * Math.tanh(L / 1.1)); // klart bättre lag vinner stort, men inte hur stort som helst
     let e = null; if (R() < .057 * q * T[0] * m.at * m.dA) e = { s: 0 }; else if (R() < .07 / q * T[1] * m.cn * m.dC * (m.plan === 'press' && m.min > 70 ? 1.12 : 1)) e = { s: 1 }; if (!e) return null;
     // En del lägen blir avgörande lägen: straff, frispark, friläge, eller straff emot
-    if (!e.s && m.mos < 4 && R() < (m.fast ? .42 : .3)) { const z = R(); e.mo = z < .14 ? 'P' : z < (m.fast ? .6 : .46) ? 'F' : 'O'; e.g = R() < { P: .76, F: .2, O: .36 }[e.mo]; m.mos++; } else if (e.s && R() < .07) { e.mo = 'X'; e.g = R() < .72; }
-    e.i = e.s ? G.wpick((m.plan === 'mark' ? [18, 26, 20, 16, 12] : [36, 25, 17, 13, 9]).map((w, j) => m.oo?.[10 - j] ? 0 : w)) : G.shooter(m, e.mo); e.x = XGM[e.mo] || .3 * (.25 + 1.5 * R()); if (!e.mo) { const p = !e.s && m.lu[e.i].p; e.g = R() < e.x * (p ? clamp(.5 + .45 * G.a(p, 'st') / Math.max(1, p.sk), .8, 1.2) : 1); } G.shotx(m, e); m.sh[e.s]++; if (e.g || R() < .4) { m.so[e.s]++; m.sl[m.sl.length - 1].o = 1; } return e;
+    if (!e.s && m.mos < 4 && R() < (m.fast ? .42 : .3)) { const z = R(); e.mo = z < .14 ? 'P' : z < (m.fast ? .6 : .46) ? 'F' : 'O'; e.g = R() < { P: .76, F: .2, O: .36 }[e.mo]; m.mos++; } else if (!e.s && m.mos < 4 && R() < .03 * G.egN(G.vara(m), 'sn')) { e.mo = 'O'; e.g = R() < .36; m.mos++; } else if (e.s && R() < .07) { e.mo = 'X'; e.g = R() < .72; }
+    e.i = e.s ? G.wpick((m.plan === 'mark' ? [18, 26, 20, 16, 12] : [36, 25, 17, 13, 9]).map((w, j) => m.oo?.[10 - j] ? 0 : w)) : G.shooter(m, e.mo); e.x = XGM[e.mo] || .3 * (.25 + 1.5 * R());
+    if (!e.mo) { // vanligt läge, ibland en hörna eller ett inlägg där nicken avgör
+      if (R() < G.hornP(m, e.s)) { e.hn = 1; if (!e.s) e.i = G.nickare(m); } const p = !e.s && m.lu[e.i].p, o = e.s && m.ox?.[10 - e.i]?.p, k = e.hn ? 'ni' : 'st', B = G.deras(m), A = G.vara(m);
+      e.g = R() < e.x * (p ? clamp(.5 + .45 * G.a(p, k) / Math.max(1, p.sk), .8, 1.2) : 1) * (e.hn ? 1 + (e.s ? -1 : 1) * m.nn * .3 : 1) * (G.har(p || o, k) ? (e.hn ? 1.25 : 1.08) : 1) * ((e.s ? A : B).some(q => q.pos === 'MV' && G.har(q, 'mv')) ? .94 : 1);
+    } else if (!e.s && !e.g && (e.mo === 'P' || e.mo === 'F') && G.har(m.lu[e.i].p, 'fa') && R() < (e.mo === 'P' ? .3 : .1)) e.g = true; G.shotx(m, e); m.sh[e.s]++; if (e.g || R() < .4) { m.so[e.s]++; m.sl[m.sl.length - 1].o = 1; } return e;
   },
   wpick(w) { let x = R() * w.reduce((a, b) => a + b, 0), i = 0; while ((x -= w[i]) > 0 && i < w.length - 1) i++; return i; },
   shooter(m, mo) { if (mo === 'P' || mo === 'F') { const x = G.role(mo === 'P' ? 'p' : 'f', m.lu); if (x) return m.lu.indexOf(x); } return G.wpick(m.lu.map(x => x.out ? 0 : { MV: 0, MB: .5, HB: .7, VB: .7, CDM: 1.2, CM: 1.9, CAM: 3.2, HM: 2.4, VM: 2.4, HY: 4, VY: 4, ST: 5.5 }[x.sp] * (x.p && { HY: 'V', VY: 'H' }[x.sp] === x.p.ft ? 1.15 : 1))); },
@@ -80,7 +84,7 @@ Object.assign(G, {
   cards(m) {
     const k = m.db ? 1.6 : 1; for (const s of [0, 1]) {
       const kk = k * (!s && m.plan === 'press' ? 1.35 : 1) * (!s && m.lugn ? .45 : 1), y = R() < .0125 * kk, r = !y && R() < .0007 * kk; if (!y && !r || m.rd[s] > 2) continue;
-      const i = pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 3, 4, 5, 6]), x = s ? null : m.lu[i], p = x?.p, key = s ? 'o' + i : p ? p.id : 'j' + i; if (x?.out || s && m.oo?.[i]) continue; const was = m.ev.filter(e => e.key === key); if (was.some(e => e.t !== 'y') || was.length && R() < .7) continue;
+      const i = pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 3, 4, 5, 6]), x = s ? null : m.lu[i], p = x?.p, key = s ? 'o' + i : p ? p.id : 'j' + i; if (x?.out || s && m.oo?.[i]) continue; const was = m.ev.filter(e => e.key === key); if (was.some(e => e.t !== 'y') || was.length && R() < .7 || G.har(p || m.ox?.[i]?.p, 'sp') && R() < .5) continue;
       const t = r ? 'r' : was.length ? 'yr' : 'y'; if (t !== 'y') { m.rd[s]++; if (x) x.out = 1; else if (m.oo) m.oo[i] = 1; } m.ev.push({ min: m.min, s, i, t, key, id: p?.id, n: s ? m.ox?.[i].p.n || m.opp.n : p ? p.n : 'En junior' });
     }
   },

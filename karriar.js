@@ -27,7 +27,9 @@ const bollText = (p, k) => {
   if (BOLL[k] && !(mv && ['sn', 'ko', 'pa'].includes(k))) a.push(`<p>${BOLL[k]}</p>`);
   const E = LDE[p.pos]; if (E) for (const [L, t] of [[E.oa, 'fram'], [E.da, 'hem']]) if (L.includes(k)) a.push(`<p>Hjälper till när ${LDBET[p.pos]} ${t === 'fram' ? 'går framåt. Då ger bollen fler egna lägen' : p.pos === 'A' ? 'jobbar hem. Då ger bollen färre lägen för motståndaren' : 'stannar hemma. Då ger bollen färre lägen för motståndaren'}, upp till 4 %.</p>`);
   for (const x of p.po || []) if (PW[x][AI[k]]) a.push(`<p>Väger ${Math.round(PW[x][AI[k]] * 100)} % när han spelar ${PN[x].toLowerCase()}.</p>`);
+  if (k === 'ta' && !mv) a.push('<p>Lagets tackling mot deras bollkontroll avgör närkamperna: upp till 6 % färre eller fler lägen för motståndaren.</p>'); if (k === 'bk' && !mv) a.push('<p>Lagets bollkontroll mot deras tackling ger er upp till 6 % fler eller färre lägen.</p>'); if (k === 'ni' && !mv) a.push('<p>Avgör hörnor och inlägg åt båda hållen: vem som når bollen och hur ofta det blir mål.</p>');
   if (!v && a.length === 1) { const n = Object.keys(PW).filter(x => x !== 'MV' && !['VB', 'VM', 'VY'].includes(x) && PW[x][AI[k]] >= .14).map(x => ({ HB: 'ytterback', HM: 'yttermittfältare', HY: 'ytter' }[x] || PN[x].toLowerCase())); a.push(`<p>${n.length && !mv ? `Gör nytta först om han skolas om, till exempel till ${n.slice(0, 2).join(' eller ')}.` : 'Gör ingen nytta för honom i matcherna.'}</p>`); }
+  if (mv ? k === 'mv' || k === 'sp' : k !== 'mv') a.push(`<p><b>${SPEC[k][0]}</b> vid 90 eller mer. ${SPEC[k][1]}</p>`);
   return a.join('');
 };
 // Vad n steg kostar, så långt taket och pengarna räcker
