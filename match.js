@@ -117,14 +117,14 @@ Object.assign(G, {
   endMatch(m) {
     const S = G.S, res = Math.sign(m.g[0] - m.g[1]); G.rate_(m); { const X = S.xs?.s === S.season ? S.xs : S.xs = { s: S.season, n: 0, f: 0, a: 0, g: 0, c: 0 }; X.n++; X.f += m.xg[0]; X.a += m.xg[1]; X.g += m.g[0]; X.c += m.g[1]; } G.m_ = m; const out = base_.endMatch(m); G.m_ = null; if (S.nx?.n === m.opp.n) S.nx = null;
     S.mor = clamp((S.mor || 0) + (res ? res * (m.db ? 2 : 1) : -Math.sign(S.mor || 0)), -5, 5);
-    const c = { v: 0, n: .06, h: .3 }[S.tr || 'n'] + (S.tr === 'v' ? 0 : .04 * G.lvl('gym')) * Math.min(1, 26 / S.lg.fx.length); if (R() < c) { const a = S.pl.filter(p => m.used.includes(p.id) && p.sk < Math.min(p.pot, G.skCap())); if (a.length) { const p = G.grow(a); G.up(p); out.tr = p.n; } }
+    const c = { v: 0, n: .06, h: .3 }[S.tr || 'n'] + (S.tr === 'v' ? 0 : .04 * G.lvl('gym')) * Math.min(1, 26 / S.lg.fx.length); if (R() < c) { const a = S.pl.filter(p => m.used.includes(p.id) && p.sk < G.top(p)); if (a.length) { const p = G.grow(a); G.up(p); out.tr = p.n; } }
     if (m.k === 'L') out.farm = G.farmTick(); return out;
   },
   // Prat med en spelare efter matchen, en gång per match
   talkTo(m, id, k) {
     const S = G.S, x = m.rt.find(y => y.id === id), p = S.pl.find(y => y.id === id), mo = d => S.mor = clamp((S.mor || 0) + d, -5, 5); if (!x || !p || m.tk) return ''; m.tk = 1; const n = p.n.split(' ')[0];
     if (k === 'b') { if (x.r >= 7) { mo(1); return `${n} sken upp, och hela laget med honom. Moralen stiger.`; } if (x.r < 5.8) { mo(-1); return `Laget undrar vad du tittade på. Moralen sjunker.`; } return `${n} tackar och kör vidare.`; }
-    if (k === 'k') { if (x.r < 6) { if (R() < .5 && p.sk < Math.min(p.pot, G.skCap())) { G.up(p); return `${n} tog åt sig och stannade kvar på planen. Han blev bättre!`; } mo(-1); return `${n} surade i duschen. Moralen sjunker.`; } mo(-2); return `${n} tyckte att han var bra, och laget håller med honom. Moralen sjunker rejält.`; }
+    if (k === 'k') { if (x.r < 6) { if (R() < .5 && p.sk < G.top(p)) { G.up(p); return `${n} tog åt sig och stannade kvar på planen. Han blev bättre!`; } mo(-1); return `${n} surade i duschen. Moralen sjunker.`; } mo(-2); return `${n} tyckte att han var bra, och laget håller med honom. Moralen sjunker rejält.`; }
     const v = Math.round(G.value(p) * .08); S.kr += v; if (x.red || x.r < 5.2) return `Böterna gick in i lagkassan. Ingen protesterade.`; mo(-2); return `Böterna kändes orättvisa. Moralen sjunker rejält.`;
   },
   put(A, B, x, y) { const m = G.m_; for (const [t, f, g, u] of [[A, x, y, B], [B, y, x, A]]) { t.gf += f; t.ga += g; const k = f > g ? 'w' : f < g ? 'l' : 'd'; t[k]++; t.fm = ((t.fm || '') + k).slice(-5); if (t.me) continue; t.sc ||= [0, 0, 0, 0, 0]; if (u.me && m) for (const s of m.sc) { if (s.s && !s.rep) t.sc[s.j]++; } else G.give(t, f); } },

@@ -212,7 +212,7 @@ const G = {
   trainCost: p => Math.round(38 * 1.152 ** p.sk * (1 - .05 * G.lvl('akad')) * (1 - .05 * G.lvl('hall'))),
   train(p) { const c = G.trainCost(p); if (G.S.kr < c || p.sk >= Math.min(p.pot, G.skCap())) return false; G.S.kr -= c; G.up(p); G.S.stat.tr++; return true; },
   value: p => Math.round(95 * 1.15 ** p.sk * (1 + .012 * (p.pot - p.sk))),
-  market() { const S = G.S, b = Math.max(TBASE[G.rk()], S.tier > 7 ? TOPL[G.club.c] : 0) * (1.02 + .035 * S.staff.scout); S.mk = ['MV', 'B', 'B', 'M', 'M', 'M', 'A', 'A'].map(o => { const p = G.player(Math.min(b * (.84 + R() * .42), G.rk() > 8 ? 99 : G.base(S.tier) * 1.25 + 2), o, .03 * S.staff.scout); p.c = Math.round(G.value(p) * (.85 + R() * .4) * (1 - .04 * S.staff.scout)); return p; }); },
+  market() { const S = G.S, b = Math.max(TBASE[G.rk9 ? G.rk9() : G.rk()], S.tier > 7 ? TOPL[G.club.c] : 0) * (1.02 + .035 * S.staff.scout); S.mk = ['MV', 'B', 'B', 'M', 'M', 'M', 'A', 'A'].map(o => { const p = G.player(Math.min(b * (.84 + R() * .42), S.tier > 7 ? G.rk() > 10 ? 94 : 90 : Math.min(85, G.base(S.tier) * 1.25 + 2)), o, .03 * S.staff.scout); p.c = Math.round(G.value(p) * (.85 + R() * .4) * (1 - .04 * S.staff.scout)); return p; }); },
   plCap: () => 22 + G.lvl('bost'),
   buy(p) { const S = G.S; if (S.kr < p.c || S.pl.length >= G.plCap()) return false; S.kr -= p.c; S.mk = S.mk.filter(x => x !== p); delete p.c; S.pl.push(p); G.nums(); return true; },
   sell(p) { const S = G.S; if (S.pl.length <= 8 || p.loan) return 0; const v = Math.round(G.value(p) * .55); S.kr += v; S.pl = S.pl.filter(x => x !== p); return v; },

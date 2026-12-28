@@ -23,7 +23,7 @@ Object.assign(G, {
   known: p => !!G.S.rep[p.club] || G.listed(p.id), listed: id => G.S.tf.ls.some(l => `x:${l[0]}|${l[1]}` === id),
   // ---- Pengar ----
   kassa(n) { const x = G.ref(n); if (!x) return 0; return Math.max(0, Math.round(95 * 1.15 ** (x.st * 1.1) * (2 + hash(n) % 40 / 10)) + (G.S.tf.k[n] || 0)); }, pay(n, v) { if (G.dom(n)) G.S.tf.k[n] = Math.round((G.S.tf.k[n] || 0) + v); },
-  ask_(p) { const i = G.squad(p.club).findIndex(q => q.id === p.id); return sig(G.value(p) * (G.listed(p.id) ? 1 : i < 3 ? 1.55 : i < 11 ? 1.25 : 1) * (derbyOf(G.club.id, p.club) ? 1.2 : 1)); },
+  ask_(p) { const i = G.squad(p.club).findIndex(q => q.id === p.id); return sig(G.value(p) * (p.sk > 90 ? 1 + (p.sk - 90) * .35 : 1) * (G.listed(p.id) ? 1 : i < 3 ? 1.55 : i < 11 ? 1.25 : 1) * (derbyOf(G.club.id, p.club) ? 1.2 : 1)); },
   want: p => p.sk <= G.base(Math.min(8, G.S.tier)) * 1.25 + 2 || G.rk() > 8, // spelaren måste vilja komma
   shift(n, d) { for (const x of G.refs(n)) x.st = +Math.max(3, x.st + d).toFixed(1); },
   // Flyttar ut en spelare och ger tillbaka honom som vanlig spelare
