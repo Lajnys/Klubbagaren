@@ -11,8 +11,13 @@ for (const [a, b, d, t] of [
   ['451', '442', .5, 'En extra mittfältare ger mer boll'], ['451', '532', .9, 'Fem mittfältare vaskar fram lägen mot ett lågt försvar'], ['451', '4231', .5, 'Tre centrala mittfältare stänger av kreatören'],
   ['541', '343', .8, 'Två täta linjer ger deras anfall ingen yta'], ['541', '4231', .5, 'Två täta linjer ger kreatören ingen yta'], ['541', '451', .4, 'De kommer inte igenom, och matchen blir jämn']
 ]) { (MOT[a] ||= {})[b] = [d, t]; (MOT[b] ||= {})[a] = [-d, t]; }
-const FVIKT = .1, bas18 = { next: G.next, endMatch: G.endMatch, match: G.match };
+const FVIKT = .1, bas18 = { newSeason: G.newSeason, next: G.next, endMatch: G.endMatch, match: G.match };
 Object.assign(G, {
+  // Skydd för gamla sparningar: en serie måste ha ett jämnt antal lag
+  newSeason() {
+    const P = G.S.py, U = P.map((x, t) => t).filter(t => P[t].length % 2).sort((a, b) => P[b].length - P[a].length), svag = t => { const i = P[t].map((x, i) => [x.me ? 1e9 : x.st, i]).sort((a, b) => a[0] - b[0])[0][1]; return P[t].splice(i, 1)[0]; };
+    while (U.length > 1) P[U.pop()].push(svag(U.shift())); if (U.length) svag(U[0]); return bas18.newSeason();
+  },
   mot: (a, b) => MOT[a]?.[b]?.[0] || 0,
   // Vad de vet om oss: vanligaste formationen i de fem senaste matcherna, senaste väger mest
   blick() {
