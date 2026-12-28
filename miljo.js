@@ -7,7 +7,7 @@ const NORRL = ORD_('Norrbotten|Västerbotten|Ångermanland|Medelpad|Jämtland-H�
 const miljo = c => {
   const o = RID[c.id]?.o || c.city, s = MSTOR.has(o) ? 'stor' : MSTAD.has(o) ? 'stad' : c.c === 'se' || MBY.has(o) ? 'by' : 'stad';
   const z = c.c === 'se' ? (NORRL.has(c.reg) ? 'norr' : SYDS.has(c.reg) ? 'syd' : '') : c.c === 'it' ? (ALP.has(o) ? 'alp' : '') : c.c === 'es' ? (GRSP.has(o) ? 'norr' : '') : '';
-  return { c: c.c, s, z, k: c.c + s + z };
+  const u = c.n === 'Gillberga/Lista IF' ? 'gl' : ''; return { c: c.c, s, z, u, k: c.c + s + z + u };
 };
 // g: gräs, f: fält, v: väggar, r: tak, w: fönster, h: berg, sn: snötoppar, tr: [form 0 löv 1 gran 2 pinje, färger, bredd, höjd, vikt], fog: dis
 const MIL = {
@@ -21,6 +21,7 @@ const MIL = {
   it: { g: '#a5b556', f: ['#cdbb5e', '#b3b257', '#d8c46c', '#9dae50'], v: ['#e6b878', '#f3e6c8', '#efd9a8', '#d9975c'], r: ['#a8553a', '#a8532f', '#c2714a'], bv: ['#e6b878', '#f3e6c8', '#efd9a8', '#e8c9a0', '#d9975c'], w: '#4f6b52', h: ['#8a9a58', '#97a663', '#7d8f55'], hh: .85, tr: [[1, ['#2f5a34', '#35633a'], .34, 1.6, 5], [2, ['#4f7f3a', '#5a8a40'], 1.1, 1.15, 3], [0, ['#8a9a5e', '#6f9146'], .75, .75, 4]], fog: [.90, .90, .85] },
   italp: { g: '#8fb352', f: ['#b9c25a', '#9dba55', '#cfc666'], h: ['#8a939c', '#7d8890', '#98a1a8'], hh: 2.1, sn: 1, tr: [[1, ['#2f5a34'], .36, 1.6, 3], [0, ['#5a8f3f', '#6b9c48'], 1, 1, 5], [1, ['#2b5f39'], 1, 1.2, 2]], fog: [.84, .89, .92] }
 };
+const EGEN = {}; // egna inslag i landskapet för enskilda klubbar
 const milP = m => ({ ...MIL.se, ...MIL[m.c], ...(MIL[m.c + m.z] || {}) });
 // Åns mitt. Inget annat än broar får ligga närmare än fem och en halv.
 const anZ = x => 38 + Math.sin((x + 125) / 20) * 3;
@@ -112,6 +113,7 @@ function landGeo(m) {
     if (stor) for (const s of [-1, 1]) for (const z of [-7, -2, 6, 11, -17]) fix.push([s * 26.9, z + 1.6, .6]);
     skog.push([-84, 74, 9], [84, 74, 9], [-96, 52, 9], [96, 52, 9], [-90, -52, 8], [90, -52, 8]);
   }
+  if (m.u) EGEN[m.u]({ g, occ, nej, fix, skog, vag, GRUS });
   return { g, occ, nej, fix, skog, tr: p.tr, n: by ? 420 : stor ? 230 : 330, fog: p.fog };
 }
 function granGeo() { const g = new Geo(); g.cyl(0, 0, 0, .13, .1, .5, '#6b4a2c', 5); for (let i = 0; i < 3; i++) g.cyl(0, .4 + i * .62, 0, .95 - i * .24, .04, 1.05, '#ffffff', 7); return g; }
