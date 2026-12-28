@@ -108,11 +108,9 @@ const FM = {
 function mast(g, x, z, h, s = 1) { g.beam([x, 0, z], [x, h, z], .16 * s, '#c8ced3'); g.kind = 2; g.box(x, h, z, 1.2 * s, .7 * s, .18 * s, '#fffbe6', Math.atan2(-x, -z)); g.kind = 0; }
 
 // Arenan: planen är 8 x 12. Fler rader, tak och hörn för varje nivå.
-function arenaGeo(l, a, b) {
+function arenaGeo(l, a, b, gr = { k: l < 9 ? 'nno' : 'hv', sl: 8 }) {
   const g = new Geo(), seats = [], X = 4, Z = 6, dp = .46, hh = .34;
-  g.box(0, 0, 0, 9.6, .06, 13.6, l < 3 ? '#79a94a' : '#4f9c3c');
-  for (let i = 0; i < 12; i++) g.box(0, .06, -5.5 + i, 8, .02, 1, l < 2 ? (i % 2 ? '#7bab49' : '#83b14f') : i % 2 ? '#57aa41' : '#64b84c');
-  if (l < 2) for (const [x, z, r] of [[0, 5, .9], [0, -5, .9], [1.6, .6, .6], [-2, -2, .5]]) g.cyl(x, .08, z, r, r, .015, '#a98f5a', 9);
+  planGeo(g, l, gr);
   const ln = (x, z, w, d) => g.box(x, .1, z, w, .012, d, WHITE), t = .07;
   ln(0, 6, 8, t); ln(0, -6, 8, t); ln(4, 0, t, 12); ln(-4, 0, t, 12); ln(0, 0, 8, t);
   for (const s of [-1, 1]) { ln(0, s * 4.3, 4.4, t); for (const x of [-2.2, 2.2]) ln(x, s * 5.15, t, 1.7); ln(0, s * 5.4, 2, t); for (const x of [-1, 1]) ln(x, s * 5.7, t, .6);

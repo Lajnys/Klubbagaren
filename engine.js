@@ -93,6 +93,9 @@ void main(){ vec3 n=normalize(N); vec3 q=L.xyz/L.w*.5+.5; float sh=1.;
  if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){ float b=.0012+.002*(1.-max(dot(n,sun),0.)); sh=0.; for(int i=0;i<4;i++) sh+=texture(S,vec3(q.xy+vec2(float(i%2)-.5,float(i/2)-.5)/1500.,q.z-b)); sh*=.25; }
  float d=max(dot(n,sun),0.)*sh; vec3 c=C.rgb;
  if(C.a>.5&&C.a<1.5){ float w=sin(W.x*1.7+T*1.3+sin(W.z*1.1+T)*1.5)*sin(W.z*2.3-T*.9); c+=smoothstep(.72,1.,w)*.22; }
+ if(C.a>.1&&C.a<.5){ vec2 u=W.xz*(C.a<.25?13.:16.); float h=fract(sin(dot(floor(u),vec2(12.99,78.23)))*43758.5);
+  if(C.a<.25) c*=.86+.28*h; else if(C.a<.35) c=mix(c,vec3(.72,.64,.36),smoothstep(.55,1.,sin(W.x*1.3+sin(W.z*.9)*2.)*sin(W.z*1.1+1.)*.6+h*.45)*.55);
+  else { vec3 e=normalize(eye-W); float r=pow(1.-max(dot(n,e),0.),2.); c+=vec3(.55,.68,.75)*(r*.55+step(.965,h)*(.25+.25*sin(T*2.5+h*900.))*sh+.05*smoothstep(.2,1.,sin(W.x*.9+W.z*.5)*sin(W.z*.7))); } }
  vec3 l=mix(vec3(.50,.54,.66),vec3(.66,.72,.82),n.y*.5+.5)+vec3(.62,.54,.40)*d;
  if(C.a>1.5) l=vec3(1.15);
  c=c*l*tint; float f=smoothstep(far*.62,far*1.25,distance(W.xz,eye.xz)); o=vec4(mix(c,fog,f),1.); }`;
