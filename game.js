@@ -162,9 +162,9 @@ const zKoll = () => {
   if (!k) { k = document.createElement('button'); k.id = 'zut'; k.textContent = 'Zooma ut'; k.onclick = () => { zK++; zI = performance.now() + 3000; k.remove(); zUt(); }; document.body.append(k); } k.style.transform = `translate(${vv.offsetLeft + 12 / vv.scale}px,${vv.offsetTop + vv.height * .45}px) scale(${1 / vv.scale})`;
 };
 vv?.addEventListener('resize', zKoll); vv?.addEventListener('scroll', zKoll); setInterval(zKoll, 400);
-// Appen på hemskärmen i iPhone kan ge sidan för låg höjd, så att en rand blir tom längst ner. Då fylls den ut
-let gapH = 0; const gapKoll = () => { const h = navigator.standalone === true && innerHeight > innerWidth ? clamp(Math.round(window.screen.height - $('pins').offsetHeight), 0, 100) : 0; if (h === gapH) return; gapH = h; const r = document.documentElement; r.style.setProperty('--gap', h + 'px'); r.style.height = h ? `calc(100% + ${h}px)` : ''; };
-gapKoll(); setInterval(gapKoll, 1000);
+// Appen på hemskärmen i iPhone ger sidan för låg höjd, så att en rand blir tom längst ner. Skärmens höjd sätts en gång, och mäts aldrig om: då blinkar det
+const helSk = () => { const v = navigator.standalone === true && !matchMedia('(orientation:landscape)').matches ? Math.max(window.screen.height, window.screen.width) + 'px' : '', r = document.documentElement; if (r.style.height !== v) r.style.height = v; };
+helSk(); addEventListener('orientationchange', () => setTimeout(helSk, 300));
 addEventListener('click', e => { if (performance.now() - drog < 350 && e.target.closest?.('.pin')) { e.stopPropagation(); e.preventDefault(); } }, true);
 addEventListener('pointermove', e => {
   if (!G.S || match) return; const o = ptr.get(e.pointerId), n0 = [e.clientX, e.clientY]; if (e.pointerType === 'mouse' && !e.buttons) return void ptr.delete(e.pointerId); if (!o) { if (e.target === cv && e.buttons) { ptr.set(e.pointerId, n0); pinch = 0; moved = 99; } return; } const n = [e.clientX, e.clientY]; moved += Math.abs(n[0] - o[0]) + Math.abs(n[1] - o[1]);
