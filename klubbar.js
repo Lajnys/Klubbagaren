@@ -29,5 +29,5 @@ Object.assign(G, {
   ekSort: a => { const E_ = G.S.ek || {}; return a.map((n, i) => [i - (E_[n] || 0) * 9, n]).sort((x, y) => x[0] - y[0]).map(x => x[1]); },
   // Driften av arena och byggen betalas efter varje serieomgång
   drift: () => { const S = G.S, l = Object.values(S.b).reduce((s, b) => s + (b.l || 0), 0); return Math.round(CAP[S.arena - 1] * TICKET[Math.min(S.tier, 8)] * .05 * (.6 + l / 90)); },
-  endMatch(m) { const out = bas8.endMatch(m), S = G.S; if (m.k === 'L') { out.drift = Math.min(Math.round(S.kr), G.drift()); S.kr -= out.drift; } return out; }
+  endMatch(m) { const out = bas8.endMatch(m), S = G.S; if (m.k === 'L') { out.drift = Math.min(Math.max(0, Math.floor(S.kr)), G.drift()); S.kr -= out.drift; } return out; }
 });

@@ -54,7 +54,7 @@ Object.assign(G, {
   tune(m) { bas19.tune(m); if (m.spec || !m.gr) return; const g = GRAS[m.gr.k], a = m.grv = G.grF(m.gr.k, m.gr.sl, G.vara(m), G.deras(m)), t = 1 + g.tp - m.gr.sl / 100 * .06; m.at *= t * (1 + a); m.cn *= t * (1 - a); },
   hurt(m) { const f = m.gr && !m.spec ? GRAS[m.gr.k].s * (1 + m.gr.sl / 250) : 1; if (f < 1 && R() > f) return; bas19.hurt(m); if (f > 1 && !m.hq.length && R() < f - 1) bas19.hurt(m); },
   endMatch(m) {
-    const out = bas19.endMatch(m), S = G.S, g = S.gr; if (m.gr?.vem === 'h') { const c = Math.min(Math.round(S.kr), G.grDrift(m.gr.k)); S.kr -= c; out.plan = c; g.sl = clamp(g.sl + YTOR[g.u].w * GRAS[m.gr.k].l, 0, 100); }
+    const out = bas19.endMatch(m), S = G.S, g = S.gr; if (m.gr?.vem === 'h') { const c = Math.min(Math.max(0, Math.floor(S.kr)), G.grDrift(m.gr.k)); S.kr -= c; out.plan = c; g.sl = clamp(g.sl + YTOR[g.u].w * GRAS[m.gr.k].l, 0, 100); }
     g.sl = Math.round(clamp(g.sl - G.grLaga(), 0, 100) * 10) / 10; if (g.vx > 0) g.vx--; return out;
   }
 });
