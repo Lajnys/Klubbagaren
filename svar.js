@@ -7,12 +7,12 @@ Object.assign(G, {
   rk9: () => G.S.tier > 7 ? G.rk() : Math.min(G.rk(), G.S.tier + 1),
   lim: () => { const k = G.rk9(); return Math.min(99, Math.round((k > 8 ? TBASE[Math.min(k, 11)] : G.base(k)) * 1.12 + 2)); },
   // Varför en spelare inte kan bli bättre just nu. Kort till rutorna, lång till knapparna
-  arKlar: p => !!p && p.sk < Math.min(p.pot, G.skCap()) && p.sk >= G.tak9(p),
+  arKlar: p => !!p && p.sk < Math.min(p.pot, G.skCap() + (p.iko || 0)) && p.sk >= G.tak9(p),
   capK: p => G.arKlar(p) ? 'Klar för i år' : G.lim() <= 14 + 9 * G.lvl('plan') ? G.S.tier < 8 ? 'Kräver högre division' : 'Kräver spel i Europa' : 'Bygg ut Träningsplanen',
   capW: p => G.arKlar(p) ? 'Klar för i år. Från 90 blir han högst två steg bättre per säsong' : G.lim() <= 14 + 9 * G.lvl('plan') ? G.S.tier < 8 ? 'Gå upp i serierna för att utveckla spelarna mer' : 'Gå längre i Europa för att utveckla spelarna mer' : 'Bygg ut Träningsplanen för att nå högre',
   // Från 90 tar varje steg tid: högst två per säsong
   tak9(p) { const s = G.S.season; if (!p.b9 || p.b9[0] !== s) p.b9 = [s, p.sk]; return Math.max(90, p.b9[1] + 2); },
-  top: p => Math.min(p.pot, G.skCap(), G.tak9(p)),
+  top: p => Math.min(p.pot, G.skCap() + (p.iko || 0), G.tak9(p)),
   up(p, n = 1) { const t = Math.max(p.sk, G.tak9(p)); return bas17.up(p, Math.min(n, t - p.sk)); },
   train(p) { return p.sk >= G.top(p) ? false : bas17.train(p); },
   // Över 85 vill man spela i högsta serien, över 90 i Europa och över 94 i Champions League

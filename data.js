@@ -116,7 +116,7 @@ const G = {
   S: null, now: () => Date.now(),
   get club() { return clubOf(G.S.club); },
   tierName: (c, t) => t < 9 ? LADDERS[c.c].t[t] : EURO[t - 9],
-  stars: p => POT.findIndex(x => p.pot <= x[1]) + 1,
+  stars: p => p.pot > 98 ? 5 : POT.findIndex(x => p.pot <= x[1]) + 1,
   // luck höjer chansen till fler stjärnor
   player(sk, pos, luck = 0) {
     const S = G.S, N = new Set([...(S.pl || []), ...(S.mk || [])].map(p => p.n)), sp = SPG[pos] && pos !== 'MV' ? pos : pick(SPW[pos]); pos = SPG[sp]; sk = clamp(Math.round(sk), 3, 99); let k = POT.findIndex(x => x[1] > sk); if (k < 0) k = 4;
