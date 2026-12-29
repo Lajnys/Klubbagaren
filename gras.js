@@ -32,7 +32,7 @@ Object.assign(G, {
   grLagg(u) { const S = G.S, c = G.grPris(u); if (S.kr < c || S.tier < YTOR[u].t) return false; S.kr -= c; S.gr = { u, sk: YTOR[u].sk.includes(S.gr.sk) ? S.gr.sk : u === 'n' ? 'no' : 'v', sl: 0, vx: 0 }; return true; },
   grSk(k) { const g = G.S.gr; if (!YTOR[g.u].sk.includes(k) || g.sk === k) return; g.vx = k === 'ho' ? 2 : 0; g.sk = k; },
   // Återhämtning mellan matcherna. Konstgräs går inte att laga
-  grLaga: () => G.S.gr.u === 'k' ? 0 : 4 + 1.8 * (G.S.staff.vakt || 0),
+  grLaga: () => G.S.gr.u === 'k' ? 0 : 4 + 1.8 * G.sta('vakt'),
   grSkick: s => s < 20 ? 'Toppskick' : s < 45 ? 'Bra skick' : s < 70 ? 'Sliten' : 'Mycket sliten',
   // Motståndarnas plan. Samma lag har alltid samma underlag
   yta(n, t, land) {

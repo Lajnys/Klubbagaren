@@ -20,7 +20,7 @@ Object.assign(G, {
   // Trötta spelare tappar upp till en tiondel av styrkan
   eff: p => { const e = bas17.eff(p); return G.svar() && p.tr > SV.start ? e * (1 - (p.tr - SV.start) * .0018) : e; },
   trott(m) {
-    const S = G.S, U = new Set(m.used), vila = { v: 16, n: 9, h: 5 }[S.tr || 'n'] + (S.staff.fys || 0); for (const p of S.pl) {
+    const S = G.S, U = new Set(m.used), vila = { v: 16, n: 9, h: 5 }[S.tr || 'n'] + G.sta('fys'); for (const p of S.pl) {
       const x = U.has(p.id) ? 21 - clamp(G.a(p, 'ko') / Math.max(1, p.sk), .4, 1.3) * 7 + (p.age > 31 ? 3 : 0) - (p.pos === 'MV' ? 8 : 0) : -20; p.tr = Math.round(clamp((p.tr || 0) + x - vila * (U.has(p.id) ? 1 : 1.3), 0, 100));
     }
   },

@@ -165,7 +165,7 @@ const G = {
   },
   can(c) { const S = G.S; return S.kr >= c.kr && S.w >= c.w && S.s >= c.s && S.t >= c.t; },
   // Byggtid i sekunder. Storbyggen (slow, och arenan från nivå 8) tar minuter till timmar och har en egen byggplats.
-  dur(id, l) { const d = G.def(id), s = d.slow ? Math.min(10800, d.slow * 60 * 1.45 ** (l - 1)) : d.arena ? (l < 6 ? 8 * 1.6 ** (l - 2) : [3, 5, 8, 13, 20, 30, 45][l - 6] * 60) : Math.min(600, 5 * 1.32 ** (d.t + l - 1)); return s * (1 - .08 * G.S.staff.vakt); },
+  dur(id, l) { const d = G.def(id), s = d.slow ? Math.min(10800, d.slow * 60 * 1.45 ** (l - 1)) : d.arena ? (l < 6 ? 8 * 1.6 ** (l - 2) : [3, 5, 8, 13, 20, 30, 45][l - 6] * 60) : Math.min(600, 5 * 1.32 ** (d.t + l - 1)); return s; },
   big: (id, l) => !!G.def(id).slow || id === 'arena' && l >= 8,
   slots: () => 2 + (G.lvl('klubb') >= 4 ? 1 : 0),
   slotFree(id) { const b = G.big(id, G.lvl(id) + 1), n = G.S.con.filter(x => G.big(x.id, G.lvl(x.id) + 1) === b).length; return n < (b ? G.lvl('klubb') >= 7 ? 2 : 1 : G.slots()); },
@@ -174,9 +174,9 @@ const G = {
     if (!G.open(id) || l > G.def(id).max || S.con.find(x => x.id === id) || !G.slotFree(id) || !G.can(c)) return false;
     S.kr -= c.kr; S.w -= c.w; S.s -= c.s; S.t -= c.t; S.con.push({ id, a: G.now(), e: G.now() + G.dur(id, l) * 1e3 }); return true;
   },
-  supGain(id, l) { const d = G.def(id); return Math.round((d.lm ? 45 : d.arena ? 0 : 12 * (d.sg || 1)) * 1.92 ** d.t * (1 + .5 * (l - 1)) * (1 + .06 * G.S.staff.klack)); },
+  supGain(id, l) { const d = G.def(id); return Math.round((d.lm ? 45 : d.arena ? 0 : 12 * (d.sg || 1)) * 1.92 ** d.t * (1 + .5 * (l - 1)) * (1 + .06 * G.sta('klack'))); },
   finish(c) { const S = G.S, l = G.lvl(c.id) + 1; if (c.id === 'arena') S.arena = l; else S.b[c.id] = { l, p: S.b[c.id]?.p || 0 }; S.sup += G.supGain(c.id, l); S.con = S.con.filter(x => x !== c); return { id: c.id, l }; },
-  inc(id, l = G.lvl(id)) { const d = G.def(id); return !d.k || d.site || !l ? 0 : 62 * 2.6 ** d.t * d.k * l * (1 + .14 * (l - 1)) * (1 + .06 * G.S.staff.kass) * (id === 'museum' ? 1 + .05 * G.S.cups.length + .03 * (G.S.hof?.length || 0) : 1); },
+  inc(id, l = G.lvl(id)) { const d = G.def(id); return !d.k || d.site || !l ? 0 : 62 * 2.6 ** d.t * d.k * l * (1 + .14 * (l - 1)) * (1 + .06 * G.sta('kass')) * (id === 'museum' ? 1 + .05 * G.S.cups.length + .03 * (G.S.hof?.length || 0) : 1); },
   incAll() { return G.ids().reduce((s, i) => s + G.inc(i), 0); },
   rate(r) { const S = G.S, d = SITES.find(x => x.id === r), l = G.lvl(r); if (!l) return 0; let n = S.as[r]; for (const p of S.pl) if (p.job === r) n += .6 + p.sk / 14; return d.k * n * (1 + .6 * (l - 1)); },
   // Tiden går, även när spelet är stängt
@@ -212,7 +212,7 @@ const G = {
   trainCost: p => Math.round(38 * 1.152 ** p.sk * (1 - .05 * G.lvl('akad')) * (1 - .05 * G.lvl('hall'))),
   train(p) { const c = G.trainCost(p); if (G.S.kr < c || p.sk >= Math.min(p.pot, G.skCap())) return false; G.S.kr -= c; G.up(p); G.S.stat.tr++; return true; },
   value: p => Math.round(95 * 1.15 ** p.sk * (1 + .012 * (p.pot - p.sk))),
-  market() { const S = G.S, b = Math.max(TBASE[G.rk9 ? G.rk9() : G.rk()], S.tier > 7 ? TOPL[G.club.c] : 0) * (1.02 + .035 * S.staff.scout); S.mk = ['MV', 'B', 'B', 'M', 'M', 'M', 'A', 'A'].map(o => { const p = G.player(Math.min(b * (.84 + R() * .42), S.tier > 7 ? G.rk() > 10 ? 94 : 90 : Math.min(85, G.base(S.tier) * 1.25 + 2)), o, .03 * S.staff.scout); p.c = Math.round(G.value(p) * (.85 + R() * .4) * (1 - .04 * S.staff.scout)); return p; }); },
+  market() { const S = G.S, b = Math.max(TBASE[G.rk9 ? G.rk9() : G.rk()], S.tier > 7 ? TOPL[G.club.c] : 0) * (1.02 + .035 * G.sta('scout')); S.mk = ['MV', 'B', 'B', 'M', 'M', 'M', 'A', 'A'].map(o => { const p = G.player(Math.min(b * (.84 + R() * .42), S.tier > 7 ? G.rk() > 10 ? 94 : 90 : Math.min(85, G.base(S.tier) * 1.25 + 2)), o, .03 * G.sta('scout')); p.c = Math.round(G.value(p) * (.85 + R() * .4) * (1 - .04 * Math.min(8, G.sta('scout')))); return p; }); },
   plCap: () => 22 + G.lvl('bost'),
   buy(p) { const S = G.S; if (S.kr < p.c || S.pl.length >= G.plCap()) return false; S.kr -= p.c; S.mk = S.mk.filter(x => x !== p); delete p.c; S.pl.push(p); G.nums(); return true; },
   sell(p) { const S = G.S; if (S.pl.length <= 8 || p.loan) return 0; const v = Math.round(G.value(p) * .55); S.kr += v; S.pl = S.pl.filter(x => x !== p); return v; },
@@ -328,7 +328,7 @@ const G = {
       else { const w = pens(...g); if (!m.fin) out.msg = `Sammanlagt ${g[0]}–${g[1]}. `; out.msg += G.koStep(w); if (e.s === 'w') out.euwin = 1; if (w) { out.adv = Math.round(900 * 2.7 ** m.mx * (e.r + 1)); S.kr += out.adv; } }
     }
     let sp = 0; if (S.sp && m.k !== 'D' && (S.sp.k === 'm' || (S.sp.k === 'w' && res === 2))) sp = S.sp.v;
-    const ds = Math.round((res === 2 ? .025 * S.sup + 5 * 1.7 ** m.mx : res === 1 ? .008 * S.sup : -.008 * S.sup) * (res ? (1 + .06 * S.staff.klack) * G.room() : 1) * (m.db ? 2 : 1) * (m.k === 'D' ? .4 : 1));
+    const ds = Math.round((res === 2 ? .025 * S.sup + 5 * 1.7 ** m.mx : res === 1 ? .008 * S.sup : -.008 * S.sup) * (res ? (1 + .06 * G.sta('klack')) * G.room() : 1) * (m.db ? 2 : 1) * (m.k === 'D' ? .4 : 1));
     if (m.db && res === 2) S.stat.dw = (S.stat.dw || 0) + 1; if (res === 2 && m.g[0] - m.g[1] > (S.stat.big?.[0] || 0) - (S.stat.big?.[1] || 0)) S.stat.big = [...m.g, m.opp.n];
     S.kr += gate + prize + sp; S.sup = Math.max(40, S.sup + ds); S.stat.m++; S.stat[['l', 'd', 'w'][res]]++; S.stat.gd += m.g[0] - m.g[1]; S.stat.gf += m.g[0]; G.market();
     return { ...out, bans, gate, prize, sp, ds };

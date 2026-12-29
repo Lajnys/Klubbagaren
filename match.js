@@ -48,7 +48,7 @@ Object.assign(G, {
   setForm(k) { const S = G.S; if (S.xi) { const ids = G.lineup(G.comp(), k).map(x => x.p?.id || 0); S.xi = { f: k, ids }; } S.form = k; },
   // Roller: c kapten, p straffar, f frisparkar
   role(r, lu) { const a = lu.filter(x => x.p && !x.out), w = a.find(x => x.p.id === G.S.role?.[r]); if (w) return w; return [...a].sort((x, y) => G.rv(r, y.p) - G.rv(r, x.p))[0]; }, rv: (r, p) => r === 'c' ? G.erf(p) : Math.round(r === 'f' ? G.a(p, 'fa') * .8 + G.a(p, 'st') * .2 : G.a(p, 'fa') * .4 + G.a(p, 'st') * .6),
-  str(lu, fresh = 0) { const S = G.S, c = G.role('c', lu); return lu.reduce((s, x) => s + x.v, 0) / 11 * (1 + .03 * S.staff.tran) * (1 + .008 * (S.mor || 0)) * (1 + .0002 * (c ? G.erf(c.p) : 0)) * (1 + .012 * fresh); },
+  str(lu, fresh = 0) { const S = G.S, c = G.role('c', lu); return lu.reduce((s, x) => s + x.v, 0) / 11 * (1 + .03 * G.sta('tran')) * (1 + .008 * (S.mor || 0)) * (1 + .0002 * (c ? G.erf(c.p) : 0)) * (1 + .012 * fresh); },
   power: (c = 'L', f) => G.str(G.lineup(c, f)),
   best(o) { const O = FORMS[o.f] || FORMS['442']; let b = G.S.form, v = -1e9; for (const k in FORMS) { const F = FORMS[k], q = (G.power(G.comp(), k) * (1 + clamp((F.s[1] - O.s[1]) * .022, -.045, .045)) / o.st) ** 1.7, x = q * F.a * O.d * (O.s[0] < 4 && F.s[2] > 2 ? 1.06 : 1) - F.d * O.a * (F.s[0] < 4 && O.s[2] > 2 ? 1.06 : 1) / q; if (x > v) { v = x; b = k; } } return b; },
   // ---- Före ----
@@ -63,7 +63,7 @@ Object.assign(G, {
   },
   // ---- Under ----
   minute(m) {
-    G.cards(m); G.hurt(m); const S = G.S, a = m.me * .87 ** m.rd[0] * (1 + (m.home && !m.neu ? .05 + .01 * S.staff.klack + (m.hem || 0) : 0) + m.cheer * (m.db ? .16 : .12) + m.talk + m.mid + (m.min > 65 ? m.ko : 0)), b = m.op * .87 ** m.rd[1], T = [[.72, .68], [1, 1], [1.38, 1.36]][m.tac], L = Math.log(a / b) * (m.k === 'C' ? 1.05 : m.db ? 1.45 : 1.7), q = Math.exp(1.1 * Math.tanh(L / 1.1)); // klart bättre lag vinner stort, men inte hur stort som helst
+    G.cards(m); G.hurt(m); const S = G.S, a = m.me * .87 ** m.rd[0] * (1 + (m.home && !m.neu ? .05 + .01 * G.sta('klack') + (m.hem || 0) : 0) + m.cheer * (m.db ? .16 : .12) + m.talk + m.mid + (m.min > 65 ? m.ko : 0)), b = m.op * .87 ** m.rd[1], T = [[.72, .68], [1, 1], [1.38, 1.36]][m.tac], L = Math.log(a / b) * (m.k === 'C' ? 1.05 : m.db ? 1.45 : 1.7), q = Math.exp(1.1 * Math.tanh(L / 1.1)); // klart bättre lag vinner stort, men inte hur stort som helst
     let e = null; if (R() < .057 * q * T[0] * m.at * m.dA) e = { s: 0 }; else if (R() < .07 / q * T[1] * m.cn * m.dC * (m.plan === 'press' && m.min > 70 ? 1.12 : 1)) e = { s: 1 }; if (!e) return null;
     // En del lägen blir avgörande lägen: straff, frispark, friläge, eller straff emot
     if (!e.s && m.mos < 4 && R() < (m.fast ? .42 : .3)) { const z = R(); e.mo = z < .14 ? 'P' : z < (m.fast ? .6 : .46) ? 'F' : 'O'; e.g = R() < { P: .76, F: .2, O: .36 }[e.mo]; m.mos++; } else if (!e.s && m.mos < 4 && R() < .03 * G.egN(G.vara(m), 'sn')) { e.mo = 'O'; e.g = R() < .36; m.mos++; } else if (e.s && R() < .07) { e.mo = 'X'; e.g = R() < .72; }
@@ -89,7 +89,7 @@ Object.assign(G, {
     }
   },
   hurt(m) { const S = G.S; if (m.hq.length || R() > .004 * { v: .6, n: 1, h: 1.5 }[S.tr || 'n'] * (m.plan === 'press' ? 1.25 : 1) * (m.db ? 1.2 : 1) * (1 - .05 * G.lvl('rehab'))) return; const i = ri(1, 10); if (m.lu[i].out || !m.lu[i].p) return; m.hq.push(i); },
-  injure(m, i) { const S = G.S, p = m.lu[i].p, z = R(), d = Math.max(1, Math.round((z < .6 ? ri(1, 3) : z < .88 ? ri(4, 6) : ri(7, 11)) * (1 - .1 * (S.staff.fys || 0)) * (1 - .05 * G.lvl('rehab')))), h = { id: p.id, n: p.n, d, w: pick(HURTS) }; m.hurts.push(h); m.gone.push(p.id); return h; },
+  injure(m, i) { const S = G.S, p = m.lu[i].p, z = R(), d = Math.max(1, Math.round((z < .6 ? ri(1, 3) : z < .88 ? ri(4, 6) : ri(7, 11)) * (1 - .1 * Math.min(6, G.sta('fys'))) * (1 - .05 * G.lvl('rehab')))), h = { id: p.id, n: p.n, d, w: pick(HURTS) }; m.hurts.push(h); m.gone.push(p.id); return h; },
   bench: m => G.S.pl.filter(p => G.free(p, m.c) && !m.gone.includes(p.id) && !m.lu.some(x => x.p === p)).sort((a, b) => b.sk - a.sk),
   sub(m, i, p) { if (m.subs >= 5 || m.lu[i].out && !m.lu[i].hurt) return false; const o = m.lu[i]; if (o.p && !m.gone.includes(o.p.id)) m.gone.push(o.p.id); m.lu[i] = p ? G.inh(o, p) : { pos: o.pos, sp: o.sp, v: G.jr(), jr: 1 }; m.subs++; if (p) { m.used.push(p.id); if (m.min >= 60) m.fresh++; } G.tune(m); return true; },
   inh: (o, p) => ({ pos: o.pos, sp: o.sp, p, v: G.vOf(p, o.sp), ft: G.fit(p, o.sp), ...(G.fam(p, o.sp) < .88 ? { off: 1 } : {}) }),
