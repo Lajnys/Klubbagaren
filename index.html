@@ -18,7 +18,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 button:focus-visible{outline:3px solid #2f7fb5;outline-offset:2px}
 h1,h2,h3,p{margin:0}h1,h2,.slab{font-family:Bevan,Rockwell,Georgia,serif;font-weight:400;line-height:1.08}
 svg.i{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}
-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+canvas{position:fixed;inset:0;width:100%;height:calc(100% + var(--gap,0px));touch-action:none;display:block}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* Översta raden */
@@ -53,7 +53,7 @@ nav button:active,.btn:active{transform:translateY(2px)}
 #side button{width:46px;height:46px;border-radius:14px;background:#fff;box-shadow:0 3px 0 #0002;display:grid;place-items:center;font-size:22px}
 #all{background:var(--gold)!important}
 /* Paneler */
-#sheet{position:fixed;inset:auto 0 0;z-index:5;max-width:640px;margin-inline:auto;background:#fff;border-radius:20px 20px 0 0;height:min(74%,680px);display:flex;flex-direction:column;box-shadow:0 -6px 30px #0003;transform:translateY(105%);visibility:hidden;transition:transform .22s,visibility .22s}
+#sheet{position:fixed;inset:auto 0 0;z-index:5;max-width:640px;margin-inline:auto;background:#fff;border-radius:20px 20px 0 0;height:min(74%,680px);display:flex;flex-direction:column;box-shadow:0 var(--gap,0px) 0 #fff,0 -6px 30px #0003;transform:translateY(105%);visibility:hidden;transition:transform .22s,visibility .22s}
 #sheet.on{transform:none;visibility:visible}#sheet.low{height:auto;max-height:74%}
 #sheet header{display:flex;align-items:center;gap:10px;padding:12px 8px 8px 14px}.mb{position:sticky;top:0;height:0;z-index:3;text-align:left}.mb .bk{position:relative;top:-8px;left:-6px;box-shadow:0 0 0 3px #fff}#modal .mb+h2{padding-inline:42px;min-height:32px}#sheet h2{flex:1;font-size:23px}
 .x{width:44px;height:44px;display:grid;place-items:center;font-size:20px}
@@ -128,9 +128,9 @@ div.kv.ro{align-items:center}.mor{display:grid;grid-template-columns:auto 1fr au
 .cmp{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;margin-bottom:10px;font-size:15px}.cmp u{grid-column:1/-1;background:#b9c1c9}.cmp i{display:block;height:100%;background:var(--a);border-right:2px solid #fff}
 .sm{display:block;color:var(--mut);font-size:13px;line-height:1.2}tr.me .sm{color:inherit;opacity:.8}td .sm{font-weight:500}
 #modal>div.wide{text-align:left;width:min(100%,460px);padding:20px 16px 16px}#modal .wide h2{text-align:center}#modal .wide .stack>b{display:block}#modal .gl{font-size:15px}
-#mini{position:fixed;inset:0;z-index:7;background:#0b1015b3;display:grid;place-items:center;padding:14px}#mini>div{background:#fff;border-radius:22px;padding:16px;width:min(100%,460px);text-align:center;display:grid;gap:10px}#mini h2{font-size:27px}#mini svg{width:100%;border-radius:12px;display:block}#mini p{min-height:24px;line-height:1.3}#mini .btn{background:#d3261c;font-size:21px;min-height:62px}#mini .seg button{min-height:58px;background:#17191d;color:#fff}.tb_{height:6px;border-radius:6px;background:#dfe3e7;overflow:hidden}.tb_ i{display:block;height:100%;background:var(--gold)}
+#mini{position:fixed;inset:0;box-shadow:0 var(--gap,0px) 0 #0b1015b3;z-index:7;background:#0b1015b3;display:grid;place-items:center;padding:14px}#mini>div{background:#fff;border-radius:22px;padding:16px;width:min(100%,460px);text-align:center;display:grid;gap:10px}#mini h2{font-size:27px}#mini svg{width:100%;border-radius:12px;display:block}#mini p{min-height:24px;line-height:1.3}#mini .btn{background:#d3261c;font-size:21px;min-height:62px}#mini .seg button{min-height:58px;background:#17191d;color:#fff}.tb_{height:6px;border-radius:6px;background:#dfe3e7;overflow:hidden}.tb_ i{display:block;height:100%;background:var(--gold)}
 /* Rutor */
-#modal{position:fixed;inset:0;z-index:8;background:#0b1015a6;display:grid;place-items:center;padding:18px}
+#modal{position:fixed;inset:0;box-shadow:0 var(--gap,0px) 0 #0b1015a6;z-index:8;background:#0b1015a6;display:grid;place-items:center;padding:18px}
 #modal>div{background:#fff;border-radius:22px;padding:22px 20px 18px;width:min(100%,400px);max-height:88%;overflow:auto;text-align:center}
 #modal h2{font-size:27px;margin-bottom:8px}#modal .sc{font:400 58px/1 Bevan,Rockwell,serif;margin:4px 0 10px}#modal p{line-height:1.4;margin-bottom:12px}
 div.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;text-align:left;margin:6px 0 16px;font-variant-numeric:tabular-nums}div.kv b{text-align:right}
@@ -189,15 +189,15 @@ div.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;text-align:left;
 <section id="sheet" role="dialog" aria-label="Panel"><header><button class="bk" id="bak" data-a="bak" aria-label="Tillbaka"></button><h2 id="st"></h2><button class="x" data-a="close" aria-label="Stäng"></button></header><div class="tabs" id="tabs"></div><div id="body"></div></section>
 <div id="mini" hidden role="dialog" aria-label="Avgörande läge"></div><div id="boom" hidden></div><div id="toast" role="status"></div>
 <div id="modal" hidden role="dialog" aria-modal="true"></div>
-<script src="engine.js?v=5ac7a3001c"></script><script src="names.js?v=5ac7a3001c"></script><script src="teams.js?v=5ac7a3001c"></script><script src="data.js?v=5ac7a3001c"></script><script src="clubs.js?v=5ac7a3001c"></script><script src="match.js?v=5ac7a3001c"></script><script src="ljud.js?v=5ac7a3001c"></script>
-<script src="players.js?v=5ac7a3001c"></script>
-<script src="transfers.js?v=5ac7a3001c"></script>
-<script src="serier.js?v=5ac7a3001c"></script>
-<script src="kontrakt.js?v=5ac7a3001c"></script>
-<script src="europa.js?v=5ac7a3001c"></script>
-<script src="taktik.js?v=5ac7a3001c"></script>
-<script src="klubbar.js?v=5ac7a3001c"></script>
-<script src="landslag.js?v=5ac7a3001c"></script><script src="dm.js?v=5ac7a3001c"></script><script src="skola.js?v=5ac7a3001c"></script><script src="sponsorer.js?v=5ac7a3001c"></script><script src="karriar.js?v=5ac7a3001c"></script><script src="narkamp.js?v=5ac7a3001c"></script><script src="svar.js?v=5ac7a3001c"></script><script src="spaning.js?v=5ac7a3001c"></script><script src="gras.js?v=5ac7a3001c"></script><script src="personal.js?v=5ac7a3001c"></script><script src="uppdrag.js?v=5ac7a3001c"></script><script src="rival.js?v=5ac7a3001c"></script><script src="lan.js?v=5ac7a3001c"></script>
-<script src="models.js?v=5ac7a3001c"></script><script src="stad.js?v=5ac7a3001c"></script><script src="platser.js?v=5ac7a3001c"></script><script src="orter.js?v=5ac7a3001c"></script><script src="miljo.js?v=5ac7a3001c"></script><script src="gillberga.js?v=5ac7a3001c"></script><script src="projekt.js?v=5ac7a3001c"></script><script src="game.js?v=5ac7a3001c"></script><script>const VER="5ac7a3001c"</script><script src="webb.js?v=5ac7a3001c"></script>
+<script src="engine.js?v=c34f72ef4e"></script><script src="names.js?v=c34f72ef4e"></script><script src="teams.js?v=c34f72ef4e"></script><script src="data.js?v=c34f72ef4e"></script><script src="clubs.js?v=c34f72ef4e"></script><script src="match.js?v=c34f72ef4e"></script><script src="ljud.js?v=c34f72ef4e"></script>
+<script src="players.js?v=c34f72ef4e"></script>
+<script src="transfers.js?v=c34f72ef4e"></script>
+<script src="serier.js?v=c34f72ef4e"></script>
+<script src="kontrakt.js?v=c34f72ef4e"></script>
+<script src="europa.js?v=c34f72ef4e"></script>
+<script src="taktik.js?v=c34f72ef4e"></script>
+<script src="klubbar.js?v=c34f72ef4e"></script>
+<script src="landslag.js?v=c34f72ef4e"></script><script src="dm.js?v=c34f72ef4e"></script><script src="skola.js?v=c34f72ef4e"></script><script src="sponsorer.js?v=c34f72ef4e"></script><script src="karriar.js?v=c34f72ef4e"></script><script src="narkamp.js?v=c34f72ef4e"></script><script src="svar.js?v=c34f72ef4e"></script><script src="spaning.js?v=c34f72ef4e"></script><script src="gras.js?v=c34f72ef4e"></script><script src="personal.js?v=c34f72ef4e"></script><script src="uppdrag.js?v=c34f72ef4e"></script><script src="rival.js?v=c34f72ef4e"></script><script src="lan.js?v=c34f72ef4e"></script>
+<script src="models.js?v=c34f72ef4e"></script><script src="stad.js?v=c34f72ef4e"></script><script src="platser.js?v=c34f72ef4e"></script><script src="orter.js?v=c34f72ef4e"></script><script src="miljo.js?v=c34f72ef4e"></script><script src="gillberga.js?v=c34f72ef4e"></script><script src="projekt.js?v=c34f72ef4e"></script><script src="game.js?v=c34f72ef4e"></script><script>const VER="c34f72ef4e"</script><script src="webb.js?v=c34f72ef4e"></script>
 </body>
 </html>

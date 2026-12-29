@@ -72,7 +72,7 @@ Object.assign(G, {
   lnOmd(p) {
     const n = p.ln?.f.length || 0, t = G.lnTid(p), L = G.lineup('L').filter(x => x.pos === p.pos), w = L.sort((a, b) => a.v - b.v)[0], full = p.sk >= G.top(p); if (p.inj) return ['ku', 'Skadad', `Tillbaka om ${p.inj} ${p.inj > 1 ? 'matcher' : 'match'}.`];
     if (w && p.sk >= w.v) return ['jr', 'Redo för er', `Han är minst lika bra som ${w.p ? w.p.n : 'junioren'} i er elva.`]; if (n > 2 && t < .35) return ['ku', 'Får för lite speltid', G.svar() ? 'På bänken utvecklas han inte. Hämta hem honom eller välj en klubb i en lägre serie.' : 'Han hade utvecklats snabbare i en klubb i en lägre serie.'];
-    if (n < 3) return ['sl', 'Nyss utlånad', `${G.lnRoll(p)}.`]; if (full) return ['sl', 'Kommer inte längre just nu', 'Han kan inte bli bättre förrän ni går upp eller bygger ut Träningsplanen.']; return ['vt', 'Behöver mer tid', G.lnBet(p) >= 7 ? 'Han spelar bra och utvecklas snabbt.' : t > .7 ? 'Han får bra med speltid och utvecklas.' : 'Han får en del speltid.'];
+    if (n < 3) return ['sl', 'Nyss utlånad', `${G.lnRoll(p)}.`]; if (full) return ['sl', 'Kommer inte längre just nu', p.sk >= p.pot ? 'Han har nått så långt han kan.' : `${G.capW(p)}.`]; return ['vt', 'Behöver mer tid', G.lnBet(p) >= 7 ? 'Han spelar bra och utvecklas snabbt.' : t > .7 ? 'Han får bra med speltid och utvecklas.' : 'Han får en del speltid.'];
   },
   bid(p, k) { const q = bas23.bid(p, k); if (q) delete q.ln; return q; },
   // Säsongen blir rader i historiken: först lånet, sedan matcherna hos er
