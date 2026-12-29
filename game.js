@@ -140,7 +140,7 @@ function life(t) {
 
 // ---- Kamera och fingrar ----
 let goal = null; const home = () => ({ x: 0, z: 2, yaw: .5, pitch: .8, dist: innerWidth < innerHeight ? 158 : 100 });
-const flyTo = (o, q = .1) => { goal = { ...o, q }; }; const clampCam = () => { const c = E.cam; c.x = clamp(c.x, -44, 44); c.z = clamp(c.z, -50, G.S?.spj && (G.S.spj.nu || Object.keys(G.S.spj.p).length) ? 94 : 52); c.dist = clamp(c.dist, 34, 190); };
+const flyTo = (o, q = .1) => { goal = { ...o, q }; }; const clampCam = () => { const c = E.cam; c.x = clamp(c.x, -44, 44); c.z = clamp(c.z, -50, G.S?.spj && (G.S.spj.nu || Object.keys(G.S.spj.p).length) ? 94 : 52); c.dist = clamp(c.dist, 34, innerWidth < innerHeight ? 480 : 330); };
 const ptr = new Map(); let moved = 0, pinch = 0, ang = 0, down = false;
 addEventListener('pointerdown', () => down = true, true); for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => setTimeout(() => down = false, 60), true);
 // Webbläsaren kan tappa bort att ett finger har lyfts. Då glömmer vi alla fingrar, och de som ligger kvar tas in igen när de rör sig.
@@ -183,6 +183,7 @@ const pins = {}; function drawPins() {
       const con = G.S.con.find(x => x.id === id), l = G.lvl(id), pot = G.S.b[id]?.p || 0;
       if (con) { const n = G.now(); cls = 'con'; html = `<i>${tid((con.e - n) / 1e3)}<u style="--p:${Math.round((n - con.a) / (con.e - con.a) * 100)}%"></u></i>`; }
       else if (pot > Math.max(10, G.inc(id) * .35)) { cls = 'coin'; html = `<i>${ic('kr')}${fm(pot)}</i>`; }
+      else if (E.cam.dist > 235); // långt ute syns bara staden och det som byggs
       else if (G.open(id) && l < G.def(id).max && G.slotFree(id) && G.can(G.cost(id))) { cls = l ? 'up' : 'new'; html = l ? `<i>${ic('up')}</i>` : `<i>${ic('plus')}${E.cam.dist < 88 ? G.def(id).n : ''}</i>`; }
     }
     let e = pins[id]; if (!html) { if (e && !e.hidden) e.hidden = true; continue; }

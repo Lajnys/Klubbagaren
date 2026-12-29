@@ -129,7 +129,7 @@ precision mediump float; void main(){}`;
     view() {
       const c = E.cam, cp = Math.cos(c.pitch), t = [c.x, c.y, c.z];
       E.eye = [c.x + Math.sin(c.yaw) * cp * c.dist, c.y + Math.sin(c.pitch) * c.dist, c.z + Math.cos(c.yaw) * cp * c.dist];
-      E.VP = M4.mul(M4.persp(c.fov, E.W / E.H, 2, 420), M4.look(E.eye, t, [0, 1, 0]));
+      E.VP = M4.mul(M4.persp(c.fov, E.W / E.H, c.dist > 190 ? 12 : 2, Math.max(420, c.dist * 2.6)), M4.look(E.eye, t, [0, 1, 0]));
     },
     project(x, y, z) { const m = E.VP, w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w * E.W / 2 + E.W / 2, E.H / 2 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w * E.H / 2, w]; },
     ground(sx, sy) { // skärmpunkt till marken

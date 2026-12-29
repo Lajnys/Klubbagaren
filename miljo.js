@@ -30,19 +30,22 @@ function landGeo(m) {
   let r = 7; const rnd = () => (r = r * 16807 % 2147483647) / 2147483647, pk = a => a[rnd() * a.length | 0];
   const GRUS = torr ? '#e2cfa0' : m.c === 'it' ? '#dccaa0' : '#cdb890', ASF = '#8b8f96', TROT = stor ? '#c3c4bf' : '#c6c8bc', TOMT = torr ? '#cbbf78' : m.c === 'it' ? '#b3c266' : '#98c45f';
   const yta = (x, z, w, d, c, h = .03) => g.box(x, 0, z, w, h, d, c), zon = (x, z, w, d) => nej.push([x - w / 2, x + w / 2, z - d / 2, z + d / 2]);
-  g.box(0, -1, 0, 260, 1, 260, p.g); if (stor) { yta(0, -6, 81, 67, '#bfc1b9', .012); zon(0, -6, 81, 67); }
+  g.box(0, -1, 0, 1600, 1, 1600, p.g); if (stor) { yta(0, -6, 81, 67, '#bfc1b9', .012); zon(0, -6, 81, 67); }
   // ---- Vägar. Grusvägar på landet, gator med trottoar i städerna ----
   const vag = (P, w = 1.3, c = GRUS) => { for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [x, z] = P[i], l = Math.hypot(x - a, z - b), ux = (x - a) / l * w * .3, uz = (z - b) / l * w * .3; g.beam([a - ux, .03, b - uz], [x + ux, .03, z + uz], w, c, .05); const n = Math.ceil(l / 1.5); for (let k = 0; k <= n; k++) occ.push([a + (x - a) * k / n, b + (z - b) * k / n, w * .5 + .2]); } };
   const gata = (x, z, w, d) => { const v = d > w; yta(x, z, v ? w + 1.5 : w, v ? d : d + 1.5, TROT, .035); yta(x, z, w, d, ASF, .055); zon(x, z, w + 1.6, d + 1.6); };
   const road = (x, z, w, d) => { g.box(x, .02, z, w, .05, d, ASF); const v = d > w, n = Math.floor((v ? d : w) / 3); for (let i = 0; i < n; i++) v ? g.box(x, .07, z - d / 2 + 1.5 + i * 3, .1, .01, 1.2, WHITE) : g.box(x - w / 2 + 1.5 + i * 3, .07, z, 1.2, .01, .1, WHITE); };
   // ---- Ån och marken kring arenan ----
-  g.kind = 1; for (let i = 0; i < 26; i++) { const x = -125 + i * 10; g.beam([x - .5, .02, anZ(x)], [x + 10.5, .02, anZ(x + 10)], 11, WATER, .06); } g.kind = 0;
+  g.kind = 1; for (let i = -67; i < 93; i++) { const x = -125 + i * 10; g.beam([x - .5, .02, anZ(x)], [x + 10.5, .02, anZ(x + 10)], 11, WATER, .06); } g.kind = 0;
   if (!by) { for (const s of [-1, 1]) { yta(s * 24.6, 2, 4, 51, TROT, .03); } for (const [z, w] of [[-22, 53], [26.4, 53], [-39, 84]]) yta(0, z, w, 4, TROT, .03); }
   road(-24.6, 2, 2.2, 49); road(24.6, 2, 2.2, 49); road(0, -22, 51.4, 2.2); road(0, 26.4, 51.4, 2.2); road(0, -39, by ? 80 : 84, 2.2); road(24.6, -30.5, 2.2, 15); road(-24.6, -30.5, 2.2, 15);
   g.box(0, .05, 38, 3, .5, 14, STONE); g.box(0, .02, 57, 2.2, .05, 25, ASF); g.box(0, .02, 29.5, 2.2, .05, 5, ASF); for (const x of [-1.5, 1.5]) g.box(x, .5, 38, .2, .5, 14, WHITE);
   g.box(0, .01, 0, 27, .04, 31, '#d2cbb9'); if (!stor) for (const x of [-18, 18]) g.box(x, .01, 0, 9.4, .035, 32, torr ? '#d0c27c' : '#b7c97e'); g.box(0, .01, 20.5, 27, .036, 8, stor ? '#cfcabb' : torr ? '#d6c78c' : '#c6c9a0');
   // ---- Horisonten ----
   const berg = (x, z, b, h, c, n = 9) => { g.cyl(x, -1, z, b, b * .16, h, c, n); if (p.sn && h > 15) g.cyl(x, h * .66 - 1, z, b * .445, b * .155, h * .345, '#f3f7f9', n); };
+  // Långt bort: kullar runt horisonten och skogsdungar på fälten, syns när man zoomar ut
+  for (let i = 0; i < 34; i++) { const a = i / 34 * 6.283, r = 430 + i * 37 % 5 * 16, x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.abs(z - anZ(x)) > 75) g.cyl(x, -1, z, 58 + i * 11 % 4 * 9, 12, 14 + i * 7 % 5 * 5, p.h[i % p.h.length], 9); }
+  for (let i = 0; i < 46; i++) { const a = i * 2.4, r = 150 + i * 5.2, x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.abs(z - anZ(x)) < 16 || z < -90 && Math.abs(x) < 150) continue; for (let j = 0; j < 7; j++) { const q = j * 2.4 + i, u = 1.5 + j * 1.1; g.sph(x + Math.cos(q) * u, 1.6, z + Math.sin(q) * u, 2 + j % 3 * .5, (i + j) % 2 ? '#5a963f' : '#4c8638', 1, 5); } }
   for (let i = 0; i < 17; i++) berg(-120 + i * 15, -112 - (i * 7 % 5) * 4, 17 + (i * 5 % 4) * 4, (10 + (i * 11 % 6) * 2.6) * p.hh, p.h[i % p.h.length], m.c === 'es' ? 6 : 9);
   // ---- Småhus: långsidan med dörren mot vägen, stig fram till grinden ----
   const W = m.c === 'se' || m.c === 'en' ? '#f7f4ea' : p.w;
