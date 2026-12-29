@@ -45,7 +45,16 @@ Object.assign(G, {
   basta(m) { const j = G.lucka(m); if (j < 1) return 0; const v0 = G.lage(m); let b = 0, v = v0 + .004; for (let i = 1; i < 11; i++) { if (m.lu[i].out || !m.lu[i].p || m.lu[i].pos === m.lu[j].pos) continue; const lu = m.lu, t = [...lu]; t.f = lu.f; const s = m.seq; m.seq = null; m.lu = t; G.flytta(m, i, j); const x = G.lage(m); if (x > v) { v = x; b = i; } m.lu = lu; m.seq = s; } G.tune(m); return b; },
   // Löser hålet på bästa sätt. Svarar med vem som flyttade och vart
   losa(m) { const j = G.lucka(m), i = G.basta(m); if (!i) return null; const p = m.lu[i].p, sp = m.lu[j].sp; G.flytta(m, i, j); return { p, sp }; },
-  cards(m) { const n = m.ev.length; bas16.cards(m); for (const e of m.ev.slice(n)) if (e.t !== 'y') { if (!m.spec) G.tune(m); if (!e.s && !m.spec) m.rk = { n: e.n, i: e.i }; } },
+  // Motståndare på planen som har gult kort
+  varnade: m => (m.ox || []).map((x, i) => ({ i, p: x?.p })).filter(({ i, p }) => i && p && !m.oo?.[i] && m.ev.some(e => e.s && e.i === i && e.t === 'y')),
+  // Utmana de varnade: chansen till ett andra gult beror på er snabbhet och bollkontroll mot hans tackling och spelförståelse. Ibland faller någon av er för lätt.
+  utmC(m, p, n) { const A = G.vara(m), t = (G.a(p, 'ta') * .6 + G.a(p, 'sp') * .4) / Math.max(1, m.op), v = (G.snitt(A, 'sn') + G.snitt(A, 'bk')) / 2 * m.me / Math.max(1, m.op); return .0037 * clamp(v / Math.max(.3, t), .5, 1.7) * (G.har(p, 'sp') ? .5 : 1) * (m.db ? 1.2 : 1) / n ** .35; },
+  utman(m) {
+    if (!m.utm || m.spec) return; const V = G.varnade(m); if (!V.length) { m.utm = 0; m.dA /= .95; G.tune(m); return; }
+    for (const { i, p } of V) if (m.rd[1] < 3 && R() < G.utmC(m, p, V.length)) { m.rd[1]++; m.oo[i] = 1; m.ev.push({ min: m.min, s: 1, i, t: 'yr', key: 'o' + i, n: p.n, ut: 1 }); return; }
+    if (R() < .0025) { const a = m.lu.map((x, i) => ({ x, i })).filter(({ x }) => x.p && !x.out && x.pos !== 'MV' && x.pos !== 'B' && !m.ev.some(e => !e.s && e.id === x.p.id)); if (a.length) { const { x, i } = pick(a); m.ev.push({ min: m.min, s: 0, i, t: 'y', key: x.p.id, id: x.p.id, n: x.p.n, ut: 1 }); } }
+  },
+  cards(m) { const n = m.ev.length; bas16.cards(m); G.utman(m); for (const e of m.ev.slice(n)) if (e.t !== 'y') { if (!m.spec) G.tune(m); if (!e.s && !m.spec) m.rk = { n: e.n, i: e.i }; } },
   play(m) { // snabbspelade matcher löser utvisningar själva
     const c = m.lu.filter(x => x.out).length; for (let n = c; m.min < 90;) { const slut = m.min + 1; for (; m.min < slut; m.min++) { if (m.hc) G.hcAuto(m); const e = G.minute(m); if (e?.g) G.goal(m, e); while (m.hq.length) { const i = m.hq.shift(); if (m.lu[i].p && !m.lu[i].out) { G.injure(m, i); G.autoSub(m, i); } } } const u = m.lu.filter(x => x.out).length; if (u > n || m.rk) { n = u; m.rk = 0; G.tune(m); G.losa(m); } }
   }
