@@ -10,9 +10,9 @@ Object.assign(G, {
   },
   // Säsong för säsong, med allt som hände innan raderna började sparas samlat i en rad
   karr(p) {
-    const S = G.S, c = p.cr || { f: S.season, r: 0, rm: 0 }, st = p.st || { m: 0, g: 0, r: 0 }, A = p.sh || [], m = (p.mt || 0) - st.m - A.reduce((s, x) => s + x.m, 0), g = (p.tg || 0) - st.g - A.reduce((s, x) => s + x.g, 0), rad = [];
-    if (!p.from) rad.push({ s: S.season, nu: 1, t: S.tier, m: st.m, g: st.g, r: st.m ? st.r / st.m : 0, x: st.x || 0 }); rad.push(...[...A].reverse());
-    const forst = A.length ? A[0].s : S.season; if (m > 0) { const rm = (c.rm || 0) - st.m - A.reduce((s, x) => s + x.m, 0), r = (c.r || 0) - st.r - A.reduce((s, x) => s + x.r * x.m, 0); rad.push({ s: c.f, e: Math.max(c.f, forst - 1), m, g: Math.max(0, g), r: rm > 0 ? clamp(r / rm, 1, 10) : 0 }); }
+    const S = G.S, c = p.cr || { f: S.season, r: 0, rm: 0 }, st = p.st || { m: 0, g: 0, r: 0 }, A = (p.sh || []).filter(x => !x.l), m = (p.mt || 0) - st.m - A.reduce((s, x) => s + x.m, 0), g = (p.tg || 0) - st.g - A.reduce((s, x) => s + x.g, 0), rad = [];
+    if (!p.from && (st.m || !p.ln?.m)) rad.push({ s: S.season, nu: 1, t: S.tier, m: st.m, g: st.g, r: st.m ? st.r / st.m : 0, x: st.x || 0, st }); if (p.ln?.m) rad.push({ s: S.season, nu: 1, l: p.ln.k, t: p.ln.t, m: p.ln.m, g: p.ln.g, r: p.ln.r / p.ln.m, x: p.ln.x || 0, st: p.ln }); rad.push(...[...(p.sh || [])].reverse());
+    const forst = p.sh?.length ? p.sh[0].s : S.season; if (m > 0) { const rm = (c.rm || 0) - st.m - A.reduce((s, x) => s + x.m, 0), r = (c.r || 0) - st.r - A.reduce((s, x) => s + x.r * x.m, 0); rad.push({ s: c.f, e: Math.max(c.f, forst - 1), m, g: Math.max(0, g), r: rm > 0 ? clamp(r / rm, 1, 10) : 0 }); }
     return rad;
   }
 });

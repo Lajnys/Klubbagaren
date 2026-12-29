@@ -109,7 +109,7 @@ Object.assign(G, {
   boll(m) { const F = FORMS[m.form], O = FORMS[m.opp.f] || FORMS['442']; return Math.round(clamp(50 + (m.pa || 0) + clamp((m.me / m.op - 1) * 40, -14, 14) + PLANS[m.plan].b + (F.s[1] - O.s[1]) * 3 + (m.rd[1] - m.rd[0]) * 6 + (m.bz || 0), 22, 78)); },
   rate_(m) {
     const S = G.S, res = Math.sign(m.g[0] - m.g[1]), F = FORMS[m.form], O = FORMS[m.opp.f] || FORMS['442'];
-    m.rt = [...new Set(m.used)].map(id => { const p = S.pl.find(x => x.id === id); if (!p) return null; const g = m.sc.filter(x => x.id === id).length, k = m.ev.filter(x => x.id === id), red = k.some(x => x.t !== 'y'), D = p.pos === 'MV' || p.pos === 'B'; return { id, n: p.n, pos: p.pos, sp: p.sp, g, y: k.length && !red, red, r: +clamp(6.2 + clamp((G.eff(p) / m.op - 1) * 1.6, -.6, .7) + res * .5 + g * .9 + (D ? (m.g[1] ? m.g[1] > 2 ? -.6 : 0 : .7) : 0) + (R() + R() - 1) * .9 - (k.length ? .2 : 0) - (red ? 1.5 : 0), 3, 10).toFixed(1) }; }).filter(Boolean).sort((a, b) => b.r - a.r);
+    m.rt = [...new Set(m.used)].map(id => { const p = S.pl.find(x => x.id === id); if (!p) return null; const g = m.sc.filter(x => x.id === id).length, k = m.ev.filter(x => x.id === id), red = k.some(x => x.t !== 'y'), D = p.pos === 'MV' || p.pos === 'B'; return { id, n: p.n, pos: p.pos, sp: p.sp, g, y: k.length && !red, red, r: +clamp(6.2 + clamp((G.eff(p) / m.op - 1) * 1.6, -.6, .7) + res * .5 + g * .9 + (D ? (m.g[1] ? m.g[1] > 2 ? -.6 : 0 : .7) : 0) + G.rtP(m, p) + (R() + R() - 1) * .9 - (k.length ? .2 : 0) - (red ? 1.5 : 0), 3, 10).toFixed(1) }; }).filter(Boolean).sort((a, b) => b.r - a.r);
     m.boll = G.boll(m);
     for (const x of m.rt) { const p = S.pl.find(y => y.id === x.id), s = p.st ||= { m: 0, g: 0, r: 0 }; s.m++; s.g += x.g; s.r += x.r; s.x = (s.x || 0) + m.sl.reduce((a, q) => a + (q.id === x.id ? q.x : 0), 0); p.tg = (p.tg || 0) + x.g; }
     const L = S.mg[m.c]; for (const x of m.sc) if (!x.s && x.id) L[x.n] = (L[x.n] || 0) + 1;
@@ -137,7 +137,7 @@ Object.assign(G, {
   loan(p) { const S = G.S, f = G.farmX(); if (!f || p.loan || S.pl.filter(q => q.loan).length >= 4 || S.pl.filter(q => !q.loan).length <= 11) return false; p.job = 0; p.loan = 'w'; p.lb = Math.max(0, (p.sk - f.x.st) / 11); f.x.st = +(f.x.st + p.lb).toFixed(1); return true; },
   recall(p) { const f = G.farmX(); if (f && p.lb) f.x.st = +(f.x.st - p.lb).toFixed(1); p.loan = 0; p.lb = 0; }, farmEnd() { for (const p of G.S.pl) if (p.loan) G.recall(p); G.S.farm = null; },
   loanYield(p) { const d = SITES.find(x => x.id === p.loan), l = Math.max(1, G.lvl(p.loan)); return Math.round(d.k * (.6 + p.sk / 14) * (1 + .6 * (l - 1)) * 2.5); },
-  farmTick() { const S = G.S, o = { w: 0, s: 0, t: 0, up: [] }; if (!S.farm) return null; for (const p of S.pl) if (p.loan) { const v = G.loanYield(p); S[p.loan] += v; o[p.loan] += v; if (R() < .16 && p.sk < G.top(p)) { G.up(p); o.up.push(p.n); } } return o; },
+  farmTick() { const S = G.S, o = { w: 0, s: 0, t: 0, up: [] }; if (!S.farm) return null; for (const p of S.pl) if (p.loan) { const v = G.loanYield(p); S[p.loan] += v; o[p.loan] += v; if (R() < G.lnU(p) && p.sk < G.top(p)) { G.up(p); o.up.push(p.n); } } return o; },
   // ---- Säsong ----
   newSeason() { const S = G.S; S.mg = { L: {}, C: {}, E: {} }; S.nx = null; for (const p of S.pl) { p.y = {}; p.st = { m: 0, g: 0, r: 0 }; } base_.newSeason(); },
   endSeason() {

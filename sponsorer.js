@@ -38,7 +38,7 @@ Object.assign(G, {
     else { const U = SPO_U[c.c] || SPO_U.en; L = U[0].map(f => f(o || c.s)); D = U[1]; B = U[2]; Rk = U[2]; }
     if (t > 6 && c.c === 'se' && !SPO_K[c.n] && ok) L = SPO_LB.map(f => f(o)); const v = t < 4 ? [L, L, L, D] : t < 7 ? [L, D, D, B] : [B, B, L, Rk], ut = []; for (const a of v) { const x = shuf(a).find(n => !ut.includes(n)); if (x && ut.length < 3) ut.push(x); } return shuf(ut);
   },
-  newSeason() { const r = bas14.newSeason(), n = G.spNamn(); G.S.so.forEach((o, i) => { if (n[i]) o.n = n[i]; }); return r; },
+  newSeason() { const r = bas14.newSeason(), n = G.spNamn(); G.S.so.forEach((o, i) => { if (n[i]) o.n = n[i]; }); G.S.spl = 1; return r; },
   // Pågående sparningar får lokala namn på avtalen de redan har
   migrate() { const r = bas14.migrate(), S = G.S; if (!S.spl) { const n = G.spNamn(), g = SPONS.flat(); (S.so || []).forEach((o, i) => { if (g.includes(o.n) && n[i]) { if (S.sp && S.sp.n === o.n) S.sp.n = n[i]; o.n = n[i]; } }); if (S.sp && g.includes(S.sp.n)) S.sp.n = n[0]; S.spl = 1; } return r; }
 });
