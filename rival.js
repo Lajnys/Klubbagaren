@@ -1,7 +1,7 @@
 // Slutspelet: ärkerivalen, ekonomin på Svår i de två högsta serierna, och storprojekten. Ingen DOM här.
 // S.riv: { n klubb, y säsonger som rival, tr tränare, sat satsning (nyckel i SATS), bu omgångar då budet kommer, k9 säsongen vi tog tränaren, m [v,o,f], st { lag: styrka i serien } }
 // S.eko: { in intäkter i år, ut kostnader i år, fi förra årets intäkter, tak lönetak }, S.skuld obetalt, S.skv varnad, S.spj: { p: { projekt: klara etapper }, nu { id, k matcher kvar, n } }
-const ARK = { n: [.9, .92], s: [.92, .97], ovr: .07, trappa: 3 }, EKS = { inc: { 7: .85, 8: .6 }, hem: 60, upp: { 7: .3, 8: .5 }, stj: 1, tak: .65, av: 6 };
+const ARK = { n: [.9, .92], s: [.92, .97], ovr: .07, trappa: 3 }, EKS = { inc: { 7: .85, 8: .6 }, hem: 60, upp: { 7: .25, 8: .4 }, stj: 1, tak: .65, av: 6 };
 const SATS = {
   anf: { n: 'köper anfallare', d: 'De skapar fler lägen mot er.', cn: 1.05 }, bak: { n: 'förstärker försvaret', d: 'Ni får färre lägen mot dem.', at: .95 },
   mitt: { n: 'bygger om mittfältet', d: 'De styr mer av matchen.', mid: -.015 }, unga: { n: 'satsar på sin akademi', d: 'Svagare nu, starkare nästa säsong.', st: -.02 }
@@ -14,7 +14,7 @@ const PROJ = {
   sjuk: { n: 'Barnsjukhuset', d: 'Klubbens gåva till staden, med lekplats och helikopterplatta.', e: '5 % färre skador och fler supportrar', c: .9 },
   noje: { n: 'Nöjesparken', d: 'Pariserhjul, karuseller och ljus över ån.', e: 'Bättre moral när säsongen börjar', c: .7 }
 }, PJK = [1e9, 2.5e9, 5e9], PJM = [12, 16, 20];
-const bas22 = {}; for (const k of ['newSeason', 'endSeason', 'match', 'tune', 'endMatch', 'info', 'lonF', 'drift', 'inc', 'tick', 'ext', 'extAll', 'buy', 'buyWhy', 'lanWhy', 'pts', 'migrate', 'fresh', 'hurt', 'plonS', 'collect']) bas22[k] = G[k];
+const bas22 = {}; for (const k of ['newSeason', 'endSeason', 'match', 'tune', 'endMatch', 'info', 'lonF', 'inc', 'tick', 'ext', 'extAll', 'buy', 'buyWhy', 'lanWhy', 'pts', 'migrate', 'fresh', 'hurt', 'plonS', 'collect']) bas22[k] = G[k];
 Object.assign(G, {
   topp: () => G.S.tier > 6, svt: () => G.svar() && G.S.tier > 6,
   rvInit() { const S = G.S; S.eko ||= { in: 0, ut: 0, fi: 0, tak: 0 }; S.skuld ||= 0; S.spj ||= { p: {}, nu: null }; },
@@ -26,7 +26,7 @@ Object.assign(G, {
     while (kvar.length) { const nh = kvar.filter(hem).length, nb = kvar.length - nh, samma = sist ? nh : nb, andra = sist ? nb : nh; const v = sist === null ? nh >= nb : samma > andra + 1 && rad < 2 || !andra ? sist : !sist, nyss = [...L.fx.slice(0, r), ...ut].slice(-3).map(mot); let k = kvar.findIndex(f => hem(f) === v && !nyss.includes(mot(f))); if (k < 0) k = kvar.findIndex(f => hem(f) === v); rad = v === sist ? rad + 1 : 1; sist = v; ut.push(kvar.splice(k, 1)[0]); }
     L.fx = [...L.fx.slice(0, r), ...ut];
   },
-  migrate() { const r = bas22.migrate(); G.rvInit(); G.fxJamn(); return r; }, fresh(id, f) { const S0 = G.S; bas22.fresh(id, f); G.rvInit(); return G.S; },
+  migrate() { const r = bas22.migrate(), S = G.S; G.rvInit(); if (S.eko.by !== undefined) { delete S.eko.by; if (S.skuld) { S.skuld = 0; S.skv = 0; } } G.fxJamn(); return r; }, fresh(id, f) { const S0 = G.S; bas22.fresh(id, f); G.rvInit(); return G.S; },
   pts: t => t.w * 3 + t.d - (t.av || 0),
   // ---- Ärkerivalen ----
   // Den klubb som oftast ligger i toppen med oss. Derbyklubbar väljs hellre
@@ -64,19 +64,19 @@ Object.assign(G, {
   tune(m) { bas22.tune(m); if (!m.riv || m.spec) return; const s = SATS[G.S.riv?.sat] || {}; m.at *= s.at || 1; m.cn *= s.cn || 1; m.mid += s.mid || 0; },
   // ---- Ekonomin på Svår ----
   lonF(p, len) { const v = bas22.lonF(p, len); return G.S?.eko && G.svt() && p.sk > 85 ? sig(v * (1 + (p.sk - 85) * EKS.stj)) : v; },
-  inc(id, l) { const v = bas22.inc(id, l); return v * (1 + .04 * G.pj('stad')) * (G.svt() ? EKS.inc[G.S.tier] * (G.S.skuld > 0 ? .7 : 1) : 1); },
-  // Underhållet är en del av vad byggena dragit in sedan förra seriematchen, så det spelar ingen roll hur fort man spelar
-  uppH: () => G.svt() ? Math.round((G.S.eko?.by || 0) * EKS.upp[G.S.tier]) : 0, drift: () => bas22.drift() + G.uppH(),
+  inc(id, l) { const v = bas22.inc(id, l); return v * (1 + .04 * G.pj('stad')) * (G.svt() ? EKS.inc[G.S.tier] * (1 - G.upp()) * (G.S.skuld > 0 ? .7 : 1) : 1); },
+  // Underhållet av byggena dras löpande: det man hämtar är redan efter underhåll. Efter matchen betalas bara arenan
+  upp: () => G.svt() ? EKS.upp[G.S.tier] : 0,
   // Kassören hinner med en timme när man är borta
   tick() { const S = G.S, dt = Math.min(480, (G.now() - S.ts) / 6e4), k0 = S.kr, i = G.svt() && dt > EKS.hem && S.staff.kass ? G.incAll() * (dt - EKS.hem) : 0, d = bas22.tick(); if (i) S.kr = Math.max(k0, S.kr - i); if (S.eko) G.byg(S.kr - k0); return d; },
-  byg(v) { const E = G.S.eko; if (v > 0) { E.in += v; E.by = (E.by || 0) + v; } }, collect(id) { const v = bas22.collect(id); if (G.S.eko) G.byg(v); return v; },
+  byg(v) { const E = G.S.eko; if (v > 0) { const b = v / (1 - G.upp()); E.in += b; E.ut += b - v; } }, collect(id) { const v = bas22.collect(id); if (G.S.eko) G.byg(v); return v; },
   stopp: () => G.svt() && G.S.skuld > 0, tak: () => G.svt() ? G.S.eko?.tak || 0 : 0,
   takWhy(p, len) { const t = G.tak(); if (!t || p.sk <= 85) return ''; const n = G.payroll() - (G.S.pl.includes(p) && !p.loan ? p.lon || 0 : 0) + G.lonF(p, len); return n > t ? 'Lönetaket spräcks. Sälj eller låt någon annans kontrakt gå ut först.' : ''; },
   buyStop: (p, len) => G.stopp() ? 'Köpstopp. Betala skulden först.' : G.takWhy(p, len),
   buy(p, len = 3) { return G.buyStop(p, Math.min(len, Math.max(...G.lens(p)))) ? false : bas22.buy(p, len); }, buyWhy: p => bas22.buyWhy(p) || G.buyStop(p, Math.min(3, Math.max(...G.lens(p)))), lanWhy: p => bas22.lanWhy(p) || (G.stopp() ? 'Köpstopp. Betala skulden först.' : ''),
   ext(p, len) { if (G.takWhy(p, len)) return false; bas22.ext(p, len); return true; }, extAll(a = G.ut()) { let n = 0; for (const p of a) if (G.ext(p, Math.min(2, Math.max(...G.lens(p)))) !== false) n++; return n; },
   endMatch(m) {
-    const S = G.S, w = Math.round(G.payroll() / S.lg.fx.length), dr = G.drift(), pl = bas22.plonS(), riv = m.riv && S.riv, L = m.k === 'L', sv = G.svt(), sl = G.stopp(), out = bas22.endMatch(m), E = S.eko; if (L) E.by = 0;
+    const S = G.S, w = Math.round(G.payroll() / S.lg.fx.length), dr = G.drift(m), pl = bas22.plonS(), riv = m.riv && S.riv, L = m.k === 'L', sv = G.svt(), sl = G.stopp(), out = bas22.endMatch(m), E = S.eko;
     if (G.pj('spar')) { const x = Math.round(out.gate * .04 * G.pj('spar')); S.kr += x; out.gate += x; }
     E.in += (out.gate || 0) + (out.prize || 0) + (out.sp || 0) + (out.adv || 0); E.ut += (out.lon || 0) + (out.drift || 0) + (out.plon || 0) + (out.plan || 0) + (out.sres || 0);
     if (sv && L) { const brist = Math.max(0, w - (out.lon || 0)) + Math.max(0, dr - (out.drift || 0)) + Math.max(0, pl - (out.plon || 0)); if (brist > 0) { S.skuld += brist; out.brist = brist; } }
