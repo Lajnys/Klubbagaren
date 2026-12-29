@@ -40,7 +40,7 @@ Object.assign(G, {
   endMatch(m) {
     const S = G.S, n = S.cups.length, kap = G.role('c', m.lu)?.p, out = bas5.endMatch(m); for (const x of m.rt) { const p = S.pl.find(q => q.id === x.id); if (!p?.cr) continue; const c = p.cr; c.r += x.r; c.rm++; if (x === m.rt[0]) c.l++; if (kap === p) c.k++; if (p.sk >= c.hi) { c.hi = p.sk; c.at = [...p.at]; } }
     if (S.cups.length > n) G.title(n, S.pl.filter(p => (p.st?.m || 0) > 2 && !p.from));
-    if (m.k === 'L') { const w = Math.round(G.payroll() / S.lg.fx.length); out.lon = Math.min(w, Math.round(S.kr)); S.kr -= out.lon; if (out.lon < w) { S.mor = clamp((S.mor || 0) - 1, -5, 5); out.skuld = 1; } if (S.lg.r === S.lg.fx.length / 2) { out.slut = G.flagga(); out.kut = G.ut().length; } } return out;
+    if (m.k === 'L') { const w = Math.round(G.payroll() / S.lg.fx.length); out.lon = Math.min(w, Math.max(0, Math.floor(S.kr))); S.kr -= out.lon; if (out.lon < w) { S.mor = clamp((S.mor || 0) - 1, -5, 5); out.skuld = 1; } if (S.lg.r === S.lg.fx.length / 2) { out.slut = G.flagga(); out.kut = G.ut().length; } } return out;
   },
   endSeason() {
     const S = G.S, s = S.season, n = S.cups.length, pay = G.payroll(), was = S.pl.map(p => ({ p, st: p.st || { m: 0, g: 0 }, age: p.age })); for (const { p, st } of was) if (p.cr && st.g > p.cr.b[0]) p.cr.b = [st.g, s];

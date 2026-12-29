@@ -36,7 +36,7 @@ Object.assign(G, {
   match(t) { const m = basS.match(t); m.hem = m.home && !m.neu ? .006 * G.lvl('fanz') + (G.syn('torg', 'fanz') ? .01 : 0) : 0; return m; },
   tune(m) { basS.tune(m); if (m.rep) m.mid += .002 * G.lvl('analys'); },
   tick() { const S = G.S, dt = clamp((G.now() - S.ts) / 6e4, 0, 480), r = basS.tick(); if (G.lvl('gard')) S.mat = Math.min(G.matCap(), (S.mat || 0) + G.matR() * dt); return r; },
-  endMatch(m) { const f = G.fed(), n = G.matN(), out = basS.endMatch(m), S = G.S, x = Math.round(out.gate * .04 * G.fo('pub')); if (x) { S.kr += x; out.gate += x; } if (f) { S.mat -= n; out.mat = n; } out.kun = G.kunR(); S.kun += out.kun; S.sup += Math.round(S.sup * .0008 * G.stad().l); return out; },
+  endMatch(m) { const f = G.fed(), n = G.matN(), out = basS.endMatch(m), S = G.S, x = Math.round(out.gate * .04 * G.fo('pub')); if (x) { S.kr += x; out.gate += x; } if (f) { S.mat -= n; out.mat = n; } out.kun = G.kunR(); S.kun += out.kun; S.sup += Math.round(S.sup * .0008 * G.stad().l * G.room()); return out; },
   endSeason() {
     const r = basS.endSeason(), p = r.youth, c = .04 * G.lvl('skola') + .07 * G.fo('tal') + (G.syn('skola', 'akad') ? .15 : 0); if (p && R() < c) { p.pot = Math.min(99, p.pot + ri(8, 18)); r.talang = 1; }
     for (const q of G.S.pl) if (q.age < 20 && !q.from && q.sk < G.top(q) && R() < .03 * G.lvl('skola')) { G.up(q); r.grew.push([q.n, 1]); } return r;

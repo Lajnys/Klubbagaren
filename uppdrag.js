@@ -9,7 +9,8 @@ const UPPD = {
 }, TIPN = 6, TIPM = 5, HOFP = 5;
 const bas21 = {}; for (const k of ['endMatch', 'endSeason', 'match', 'blick', 'known', 'ask_', 'bort20', 'migrate', 'fresh', 'newSeason']) bas21[k] = G[k];
 Object.assign(G, {
-  upInit() { const S = G.S; S.tip ||= []; S.hofp ||= []; for (const p of G.alla20()) { p.mt ||= 0; p.vi ||= 0; p.cu ||= []; } },
+  upInit() { const S = G.S; for (const k of ['kr', 'w', 's', 't', 'sup']) if (!Number.isFinite(S[k])) S[k] = k === 'sup' ? 100 : 0; // lagar en trasig kassa från äldre versioner
+    S.tip ||= []; S.hofp ||= []; for (const p of G.alla20()) { p.mt ||= 0; p.vi ||= 0; p.cu ||= []; } },
   migrate() { const r = bas21.migrate(); G.upInit(); return r; }, fresh(id, f) { bas21.fresh(id, f); G.S.tip = []; G.S.hofp = []; G.upInit(); return G.S; },
   scoutar: up => G.alla20().filter(p => p.k === 'scout' && (up === undefined || (p.up || '') === up)), scLedN: () => G.scoutar('').length,
   // Insatsen: nivån, och 40 % mer om styrkan passar uppdraget

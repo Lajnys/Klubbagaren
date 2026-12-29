@@ -8,7 +8,7 @@ const bas3 = { migrate: G.migrate, endMatch: G.endMatch, endSeason: G.endSeason,
 Object.assign(G, {
   // Samma frö ger alltid samma spelare
   seeded(seed, f) { const o = RN; let h = seed % 2147483646 + 1; RN = () => (h = h * 16807 % 2147483647) / 2147483647; RN(); RN(); try { return f(); } finally { RN = o; } },
-  refs(n) { const S = G.S; return [...S.py.flat(), ...S.lg.tm, ...(S.eu?.tm || []), ...(S.eu?.opp ? [S.eu.opp] : []), ...(S.kv?.tm || [])].filter(x => x.n === n && !x.me); }, ref: n => G.refs(n)[0], dom: n => G.S.py.some(a => a.some(x => x.n === n)), tierOf: n => { const t = G.S.py.findIndex(a => a.some(x => x.n === n)); return t < 0 ? 8 : t; },
+  refs(n) { const S = G.S, o = [], add = a => { for (const x of a) if (x.n === n && !x.me) o.push(x); }; for (const a of S.py) add(a); add(S.lg.tm); if (S.eu?.tm) add(S.eu.tm); if (S.eu?.opp) add([S.eu.opp]); if (S.kv?.tm) add(S.kv.tm); return o; }, ref(n) { for (const a of G.S.py) for (const x of a) if (x.n === n && !x.me) return x; return G.refs(n)[0]; }, dom: n => G.S.py.some(a => a.some(x => x.n === n)), tierOf: n => { const t = G.S.py.findIndex(a => a.some(x => x.n === n)); return t < 0 ? 8 : t; },
   gen(n, j) { const T = G.S.tf, h = hash(n + '|' + j), L = 5 + h % 6, o = (h >> 4) % L, s = G.S.season, g = Math.floor((s + o) / L), x = T.o[n]?.[j], r = x && x[0] === g ? x[1] : 0; return { g, r, q: (s + o) % L, d: g - Math.floor((T.s0 + o) / L) }; },
   sname(n, j) { const e = G.gen(n, j); return seedName(G.dom(n) || RBY[G.club.c + n] ? G.club.c : '', n, j + 20 * e.d + 300 * e.r); },
   slot(n, j) {

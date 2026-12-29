@@ -16,7 +16,7 @@ const bas2 = { player: G.player, migrate: G.migrate, endMatch: G.endMatch, endSe
 Object.assign(G, {
   a: (p, k) => p.at ? p.at[AI[k]] : p.sk, ovr: (p, sp = p.sp) => { const w = PW[sp]; let s = 0; for (let i = 0; i < 11; i++) s += w[i] * p.at[i]; return s; },
   jun: p => p.age < 20, vet: p => p.age > 31, top: p => Math.min(p.pot, G.skCap()), erf: p => Math.round(clamp((p.age - 15) * 3.6 + (p.mt || 0) * .35, 1, 99)),
-  re(p) { p.sk = clamp(Math.round(G.ovr(p) + 1e-6), 1, 99); },
+  re(p) { p.sk = clamp(Math.round(G.ovr(p) + 1e-6), 1, Math.min(99, p.pot || 99)); },
   // Ger en spelare ålder, kropp och attribut som passar positionen, åldern och styrkan han redan har
   shape(p) {
     if (p.at) return p; const w = PW[p.sp], mx = Math.max(...w), lo = POT.findIndex(x => x[1] > p.sk), x = G.stars(p) - 1 - (lo < 0 ? 4 : lo); p.age ||= x > 1 ? ri(16, 20) : x > 0 ? ri(17, 26) : pick([19, 21, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]);

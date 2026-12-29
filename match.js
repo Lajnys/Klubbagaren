@@ -64,7 +64,7 @@ Object.assign(G, {
   // ---- Under ----
   minute(m) {
     G.cards(m); G.hurt(m); const S = G.S, a = m.me * .87 ** m.rd[0] * (1 + (m.home && !m.neu ? .05 + .01 * G.sta('klack') + (m.hem || 0) : 0) + m.cheer * (m.db ? .16 : .12) + m.talk + m.mid + (m.min > 65 ? m.ko : 0)), b = m.op * .87 ** m.rd[1], T = [[.72, .68], [1, 1], [1.38, 1.36]][m.tac], L = Math.log(a / b) * (m.k === 'C' ? 1.05 : m.db ? 1.45 : 1.7), q = Math.exp(1.1 * Math.tanh(L / 1.1)); // klart bättre lag vinner stort, men inte hur stort som helst
-    let e = null; if (R() < .057 * q * T[0] * m.at * m.dA) e = { s: 0 }; else if (R() < .07 / q * T[1] * m.cn * m.dC * (m.plan === 'press' && m.min > 70 ? 1.12 : 1)) e = { s: 1 }; if (!e) return null;
+    let e = null; if (R() < .057 * q * T[0] * m.at * m.dA) e = { s: 0 }; else if (R() < .07 / q * T[1] * m.cn * m.dC * (m.plan === 'press' && m.min > 70 ? 1.12 : 1)) e = { s: 1 }; if (!e || m.g[e.s] > 7 && R() < .15 * (m.g[e.s] - 5)) return null; // vid åtta mål slår laget av på takten
     // En del lägen blir avgörande lägen: straff, frispark, friläge, eller straff emot
     if (!e.s && m.mos < 4 && R() < (m.fast ? .42 : .3)) { const z = R(); e.mo = z < .14 ? 'P' : z < (m.fast ? .6 : .46) ? 'F' : 'O'; e.g = R() < { P: .76, F: .2, O: .36 }[e.mo]; m.mos++; } else if (!e.s && m.mos < 4 && R() < .03 * G.egN(G.vara(m), 'sn')) { e.mo = 'O'; e.g = R() < .36; m.mos++; } else if (e.s && R() < .07) { e.mo = 'X'; e.g = R() < .72; }
     e.i = e.s ? G.wpick((m.plan === 'mark' ? [18, 26, 20, 16, 12] : [36, 25, 17, 13, 9]).map((w, j) => m.oo?.[10 - j] ? 0 : w)) : G.shooter(m, e.mo); e.x = XGM[e.mo] || .3 * (.25 + 1.5 * R());
