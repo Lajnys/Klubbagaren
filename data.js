@@ -387,7 +387,7 @@ const G = {
     const S = G.S, t = S.tier, n = G.size(t); if (!S.fin) G.finals(); const F = S.fin, me = S.py[t].findIndex(x => x.me), pos = F[t].indexOf(me) + 1, bar = t < 8 && S.arena < G.need(), kv = S.kv;
     const prize = Math.round(2400 * 2.75 ** t * (3 - 2.6 * (pos - 1) / (n - 1))); let sp = 0; if (S.sp?.k === 'u' && pos <= 2) sp = S.sp.v; S.kr += prize + sp;
     const r = { pos, n, prize, sp, from: t, gold: pos === 1, need: bar && pos < (G.se() && (t === 3 || t === 6) ? 3 : 4), eu: S.eu?.end ? EURO[S.eu.c] + ': ' + S.eu.end.toLowerCase() : '', kv: kv?.res, mv: [] }; if (r.gold) S.cups.push([S.season, t]);
-    const ord = S.py.map((a, k) => F[k].map(i => a[i])), mv = [];
+    const ord = S.py.map((a, k) => F[k].map(i => a[i])), mv = []; r.sm = ord[8][0].n;
     if (G.se()) G.flyttSe(ord, bar, r); else for (let b = 0; b < 8; b++) {
       const lo = ord[b].filter(x => !(x.me && bar)), hi = ord[b + 1], N = hi.length, up = lo.slice(0, 2), dn = [hi[N - 1], hi[N - 2]], x = lo[2], y = hi[N - 3];
       const w = kv && b === kv.hi - 1 ? (x.me ? kv.res === 'w' : kv.res === 'l') : !x.me && !y.me && R() < .4; if (w) { up.push(x); dn.push(y); } mv.push([b, up, dn]);
