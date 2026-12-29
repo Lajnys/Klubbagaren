@@ -18,7 +18,15 @@ const bas22 = {}; for (const k of ['newSeason', 'endSeason', 'match', 'tune', 'e
 Object.assign(G, {
   topp: () => G.S.tier > 6, svt: () => G.svar() && G.S.tier > 6,
   rvInit() { const S = G.S; S.eko ||= { in: 0, ut: 0, fi: 0, tak: 0 }; S.skuld ||= 0; S.spj ||= { p: {}, nu: null }; },
-  migrate() { const r = bas22.migrate(); G.rvInit(); return r; }, fresh(id, f) { const S0 = G.S; bas22.fresh(id, f); G.rvInit(); return G.S; },
+  // Äldre sparningar kunde ha många hemmamatcher i rad. Omgångarna som är kvar läggs om så att hemma och borta växlar
+  fxJamn() {
+    const L = G.S.lg, hem = f => f.find(q => q.includes(0))[0] === 0, mot = f => { const q = f.find(q => q.includes(0)); return q[0] || q[1]; }, r = L.r, N = L.fx.length; if (r >= N) return; let rad = 0, max = 0, sist = null;
+    for (let i = Math.max(0, r - 6); i < N; i++) { const h = hem(L.fx[i]); rad = h === sist ? rad + 1 : 1; sist = h; if (i >= r) max = Math.max(max, rad); } if (max < 4) return;
+    const kvar = L.fx.slice(r), ut = []; sist = r ? hem(L.fx[r - 1]) : null; rad = 0; for (let i = r - 1; i >= 0 && hem(L.fx[i]) === sist; i--) rad++;
+    while (kvar.length) { const nh = kvar.filter(hem).length, nb = kvar.length - nh, samma = sist ? nh : nb, andra = sist ? nb : nh; const v = sist === null ? nh >= nb : samma > andra + 1 && rad < 2 || !andra ? sist : !sist, nyss = [...L.fx.slice(0, r), ...ut].slice(-3).map(mot); let k = kvar.findIndex(f => hem(f) === v && !nyss.includes(mot(f))); if (k < 0) k = kvar.findIndex(f => hem(f) === v); rad = v === sist ? rad + 1 : 1; sist = v; ut.push(kvar.splice(k, 1)[0]); }
+    L.fx = [...L.fx.slice(0, r), ...ut];
+  },
+  migrate() { const r = bas22.migrate(); G.rvInit(); G.fxJamn(); return r; }, fresh(id, f) { const S0 = G.S; bas22.fresh(id, f); G.rvInit(); return G.S; },
   pts: t => t.w * 3 + t.d - (t.av || 0),
   // ---- Ärkerivalen ----
   // Den klubb som oftast ligger i toppen med oss. Derbyklubbar väljs hellre
