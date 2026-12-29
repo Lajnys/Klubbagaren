@@ -34,7 +34,7 @@ Object.assign(G, {
   rkTrim() { const S = G.S, k = new Set(['m', 'g'].flatMap(x => [...S.rk].sort((a, b) => b[x] - a[x]).slice(0, 10))); S.rk = S.rk.filter(x => k.has(x)); },
   // Unga ser upp till en legend i samma lagdel, annars till den största
   idol(p) { const H = G.S.hof; if (p.age > 21 || p.fb || p.from || !H?.length) return; p.fb = (H.find(e => SPG[e.sp] === p.pos) || H[0]).n; },
-  rek(k) { return [...G.S.rk.map(e => ({ n: e.n, v: e[k], y: `säsong ${e.f}–${e.t}` })), ...G.S.pl.filter(p => !p.from).map(p => ({ n: p.n, v: (k === 'm' ? p.mt : p.tg) || 0, y: 'spelar fortfarande', me: 1 }))].filter(x => x.v).sort((a, b) => b.v - a.v).slice(0, 10); },
+  rek(k) { return [...G.S.rk.map(e => ({ n: e.n, v: e[k], y: `säsong ${e.f === e.t ? e.f : `${e.f}–${e.t}`}` })), ...G.S.pl.filter(p => !p.from).map(p => ({ n: p.n, v: (k === 'm' ? p.mt : p.tg) || 0, y: 'spelar fortfarande', me: 1, id: p.id, nr: p.nr }))].filter(x => x.v).sort((a, b) => b.v - a.v).slice(0, 10); },
   title(n, a) { for (const x of G.S.cups.slice(n)) for (const p of a) p.cr?.cu.push(x); },
   grow(a) { const f = a.filter(p => p.fb); return f.length && R() < .3 ? pick(f) : bas5.grow(a); },
   endMatch(m) {
