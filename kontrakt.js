@@ -1,7 +1,7 @@
 // Kontrakt, löner, lån in, pensionering och hall of fame. Ingen DOM här.
 // p.lon lön per säsong, p.kt sista säsongen på kontraktet, p.slut säsongen han lägger av, p.from klubben han är lånad från, p.cr karriären hos oss
 const KMUL = { 1: 1.15, 2: 1.05, 3: 1, 5: .95 }, MAXAGE = p => p.sp === 'MV' ? 42 : 40;
-const HOFL = [[700, 'Ikon'], [350, 'Legend'], [150, 'Profil']], hofN = x => HOFL.find(a => x >= a[0])?.[1] || '';
+const HOFM = 10, HOFL = [[700, 'Ikon'], [350, 'Legend'], [150, 'Profil']], hofN = x => HOFL.find(a => x >= a[0])?.[1] || '';
 const bas5 = { people: G.people, buy: G.buy, bid: G.bid, sellTo: G.sellTo, endMatch: G.endMatch, endSeason: G.endSeason, loan: G.loan, value: G.value, fresh: G.fresh, grow: G.grow };
 Object.assign(G, {
   // ---- Kontrakt och löner ----
@@ -14,7 +14,7 @@ Object.assign(G, {
   brytC: p => sig(Math.max(0, (p.lon || 0) * (Math.max(0, p.kt - G.S.season) + G.part()) * .5)),
   bryt(p) { const S = G.S, c = G.brytC(p); if (S.pl.length <= 8 || p.loan || p.from || S.kr < c) return false; S.kr -= c; S.pl = S.pl.filter(x => x !== p); S.tf.bd = S.tf.bd.filter(b => b.id !== p.id); G.hall(p, 'Kontraktet bröts'); return true; },
   kont(p) { const S = G.S; if (p.from) return; if (!p.kt) { p.kt = S.season + Math.min(Math.max(...G.lens(p)), pick([2, 2, 3, 3, 5])) - 1; p.lon = G.lonF(p); } p.cr ||= { f: S.season, r: (p.st?.r || 0), rm: (p.st?.m || 0), l: 0, k: 0, cu: [], b: [0, 0], hi: p.sk }; p.mt ||= 0; p.tg ||= 0; },
-  people() { bas5.people(); G.S.hof ||= []; for (const p of G.S.pl) G.kont(p); },
+  people() { bas5.people(); G.S.hof ||= []; if (!G.S.rk) { G.S.rk = G.S.hof.map(e => ({ n: e.n, m: e.m, g: e.g, f: e.f, t: e.t })); G.rkTrim(); } G.S.hof.length = Math.min(HOFM, G.S.hof.length); for (const p of G.S.pl) G.kont(p); },
   buy(p, len = 3) { const r = bas5.buy(p); if (r) { G.sign(p, Math.min(len, Math.max(...G.lens(p)))); G.kont(p); G.idol(p); } return r; },
   bid(p, k) { const q = bas5.bid(p, k); if (q) { G.sign(q, Math.min(3, Math.max(...G.lens(q)))); G.kont(q); G.idol(q); } return q; },
   sellTo(p, n, kr) { if (p.from) return 0; const r = bas5.sellTo(p, n, kr); if (r) G.hall(p, 'Såld till ' + n); return r; },
@@ -29,10 +29,12 @@ Object.assign(G, {
   flagga() { const out = []; for (const p of G.S.pl) { if (p.slut || p.from) continue; const a = p.age - (p.sp === 'MV' ? 2 : 0), c = a >= 40 ? 1 : { 33: .04, 34: .1, 35: .2, 36: .3, 37: .42, 38: .55, 39: .75 }[a] || 0; if (R() < c) { p.slut = G.S.season; p.ls = 0; G.S.tf.bd = G.S.tf.bd.filter(b => b.id !== p.id); out.push([p.n, p.age]); } } return out; },
   // ---- Hall of fame ----
   hofP(p) { const c = p.cr; return c ? Math.round((p.mt || 0) + (p.tg || 0) * 2.5 + c.l * 4 + c.cu.length * 20 + (G.S.season - c.f) * 4 + c.k * .3) : 0; },
-  hall(p, w, to = G.S.season) { const S = G.S, pt = G.hofP(p); if (p.from || pt < 150) return null; const c = p.cr, e = { id: p.id, n: p.n, sp: p.sp, ft: p.ft, nr: p.nr, a: p.age, f: c.f, t: to, m: p.mt, g: p.tg, r: c.rm ? +(c.r / c.rm).toFixed(1) : 0, l: c.l, k: c.k, cu: c.cu, b: c.b, hi: Math.max(c.hi, p.sk), at: c.at || [...p.at], w, pt }; S.hof.push(e); S.hof.sort((a, b) => b.pt - a.pt); S.hof.length = Math.min(40, S.hof.length); for (const q of S.pl) G.idol(q); return e; },
+  hall(p, w, to = G.S.season) { const S = G.S, pt = G.hofP(p); if (!p.from && p.mt) { S.rk.push({ n: p.n, m: p.mt, g: p.tg || 0, f: p.cr?.f || to, t: to }); G.rkTrim(); } if (p.from || pt < 150) return null; const c = p.cr, e = { id: p.id, n: p.n, sp: p.sp, ft: p.ft, nr: p.nr, a: p.age, f: c.f, t: to, m: p.mt, g: p.tg, r: c.rm ? +(c.r / c.rm).toFixed(1) : 0, l: c.l, k: c.k, cu: c.cu, b: c.b, hi: Math.max(c.hi, p.sk), at: c.at || [...p.at], w, pt }; S.hof.push(e); S.hof.sort((a, b) => b.pt - a.pt); const u = S.hof.length > HOFM ? S.hof.pop() : null; if (u === e) return null; if (u) e.ut = u.n; for (const q of S.pl) G.idol(q); return e; },
+  // Rekorden sparas för sig, så att den som inte får plats på väggen ändå räknas
+  rkTrim() { const S = G.S, k = new Set(['m', 'g'].flatMap(x => [...S.rk].sort((a, b) => b[x] - a[x]).slice(0, 10))); S.rk = S.rk.filter(x => k.has(x)); },
   // Unga ser upp till en legend i samma lagdel, annars till den största
   idol(p) { const H = G.S.hof; if (p.age > 21 || p.fb || p.from || !H?.length) return; p.fb = (H.find(e => SPG[e.sp] === p.pos) || H[0]).n; },
-  rek(k) { return [...G.S.hof.map(e => ({ n: e.n, v: e[k], y: `säsong ${e.f}–${e.t}` })), ...G.S.pl.filter(p => !p.from).map(p => ({ n: p.n, v: (k === 'm' ? p.mt : p.tg) || 0, y: 'spelar fortfarande', me: 1 }))].filter(x => x.v).sort((a, b) => b.v - a.v).slice(0, 10); },
+  rek(k) { return [...G.S.rk.map(e => ({ n: e.n, v: e[k], y: `säsong ${e.f}–${e.t}` })), ...G.S.pl.filter(p => !p.from).map(p => ({ n: p.n, v: (k === 'm' ? p.mt : p.tg) || 0, y: 'spelar fortfarande', me: 1 }))].filter(x => x.v).sort((a, b) => b.v - a.v).slice(0, 10); },
   title(n, a) { for (const x of G.S.cups.slice(n)) for (const p of a) p.cr?.cu.push(x); },
   grow(a) { const f = a.filter(p => p.fb); return f.length && R() < .3 ? pick(f) : bas5.grow(a); },
   endMatch(m) {
@@ -42,7 +44,7 @@ Object.assign(G, {
   },
   endSeason() {
     const S = G.S, s = S.season, n = S.cups.length, pay = G.payroll(), was = S.pl.map(p => ({ p, st: p.st || { m: 0, g: 0 }, age: p.age })); for (const { p, st } of was) if (p.cr && st.g > p.cr.b[0]) p.cr.b = [st.g, s];
-    const r = bas5.endSeason(); G.title(n, was.filter(x => x.st.m > 4 && !x.p.from).map(x => x.p)); r.hall = []; r.hem = []; r.fria = []; r.pay = pay; const go = (p, w) => { if (p.loan) G.recall(p); S.pl = S.pl.filter(x => x !== p); const a = p.age; p.age = was.find(x => x.p === p)?.age || a; const e = G.hall(p, w, s); if (e) r.hall.push([e.n, hofN(e.pt), e.pt]); };
+    const r = bas5.endSeason(); G.title(n, was.filter(x => x.st.m > 4 && !x.p.from).map(x => x.p)); r.hall = []; r.hem = []; r.fria = []; r.pay = pay; const go = (p, w) => { if (p.loan) G.recall(p); S.pl = S.pl.filter(x => x !== p); const a = p.age; p.age = was.find(x => x.p === p)?.age || a; const e = G.hall(p, w, s); if (e) r.hall.push([e.n, hofN(e.pt), e.pt, e.ut]); };
     for (const { p, age } of was) { if (!S.pl.includes(p)) continue; if (p.from) { r.hem.push([p.n, p.from]); G.hemlan(p); } else if (p.slut) { r.quit.push([p.n, age, p.mt || 0]); S.sup += Math.round(S.sup * .01); go(p, 'Lade skorna på hyllan'); } else if (p.kt <= s) { r.fria.push(p.n); go(p, 'Kontraktet gick ut'); } }
     if (r.youth && S.pl.includes(r.youth)) { G.sign(r.youth, 3); G.kont(r.youth); } for (const p of S.pl) { G.kont(p); G.idol(p); if (p.fb && p.age < 22 && p.sk < G.top(p) && R() < .5) { G.up(p); r.grew.push([p.n, 1]); } }
     r.slut = G.flagga(); G.nums(); return r;

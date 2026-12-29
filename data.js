@@ -176,7 +176,7 @@ const G = {
   },
   supGain(id, l) { const d = G.def(id); return Math.round((d.lm ? 45 : d.arena ? 0 : 12 * (d.sg || 1)) * 1.92 ** d.t * (1 + .5 * (l - 1)) * (1 + .06 * G.sta('klack'))); },
   finish(c) { const S = G.S, l = G.lvl(c.id) + 1; if (c.id === 'arena') S.arena = l; else S.b[c.id] = { l, p: S.b[c.id]?.p || 0 }; S.sup += G.supGain(c.id, l); S.con = S.con.filter(x => x !== c); return { id: c.id, l }; },
-  inc(id, l = G.lvl(id)) { const d = G.def(id); return !d.k || d.site || !l ? 0 : 62 * 2.6 ** d.t * d.k * l * (1 + .14 * (l - 1)) * (1 + .06 * G.sta('kass')) * (id === 'museum' ? 1 + .05 * G.S.cups.length + .03 * (G.S.hof?.length || 0) : 1); },
+  inc(id, l = G.lvl(id)) { const d = G.def(id); return !d.k || d.site || !l ? 0 : 62 * 2.6 ** d.t * d.k * l * (1 + .14 * (l - 1)) * (1 + .06 * G.sta('kass')) * (id === 'museum' ? 1 + .05 * G.S.cups.length + .03 * ((G.S.hof?.length || 0) + (G.S.hofp?.length || 0)) : 1); },
   incAll() { return G.ids().reduce((s, i) => s + G.inc(i), 0); },
   rate(r) { const S = G.S, d = SITES.find(x => x.id === r), l = G.lvl(r); if (!l) return 0; let n = S.as[r]; for (const p of S.pl) if (p.job === r) n += .6 + p.sk / 14; return d.k * n * (1 + .6 * (l - 1)); },
   // Tiden går, även när spelet är stängt
@@ -300,7 +300,7 @@ const G = {
   },
   // ---- Scoutuppdrag: ger exakt styrka, formation, nyckelspelare, svaghet och råd ----
   scCost: () => Math.round(90 * 2.5 ** G.S.tier), scTime: () => Math.max(20, 50 - 6 * G.S.staff.scout), scouting: n => G.S.sct.find(x => x.n === n),
-  sendScout(n) { const S = G.S, c = G.scCost(); if (!S.staff.scout) return 'Anställ en scout på kontoret först'; if (S.rep[n] || G.scouting(n)) return ''; if (S.sct.length >= S.staff.scout) return 'Alla scouter är redan ute'; if (S.kr < c) return 'Pengarna räcker inte till resan'; S.kr -= c; S.sct.push({ n, e: G.now() + G.scTime() * 1e3 }); return 'ok'; },
+  sendScout(n) { const S = G.S, c = G.scCost(); if (!S.staff.scout) return 'Anställ en scout på kontoret först'; if (S.rep[n] || G.scouting(n)) return ''; if (S.sct.length >= G.scLedN()) return G.scLedN() ? 'Alla lediga scouter är redan ute' : 'Alla scouter har fasta uppdrag'; if (S.kr < c) return 'Pengarna räcker inte till resan'; S.kr -= c; S.sct.push({ n, e: G.now() + G.scTime() * 1e3 }); return 'ok'; },
   report(n) {
     const x = G.info(n); if (!x) return; const O = FORMS[x.f] || FORMS['442'], w = O.s[0] < 4 ? 'Trebackslinjen lämnar ytor på kanterna.' : O.s[1] < 4 ? 'De har tunt med folk på mittfältet.' : O.s[2] < 2 ? 'Anfallaren är ofta ensam på topp.' : 'Backlinjen är långsam när spelet vänder.';
     G.S.rep[n] = { w };
