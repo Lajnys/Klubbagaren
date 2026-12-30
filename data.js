@@ -238,10 +238,11 @@ const G = {
   pyramid() {
     const S = G.S, c = G.club, used = new Set([c.n]), py = [], P = realPool(RID[c.id]); let loc = [];
     // Sverige: riktiga lag på varje nivå. Övriga länder: orter i trakten på de fem lägsta nivåerna.
-    if (!P) { const own = LOCAL[c.id] ? [c.id] : { en: ['nff', 'nuf', 'lfc'], de: ['bvb'], es: ['ath'], it: ['gen'] }[c.c]; for (let k = 0; k < 3; k++) for (const o of shuf(own)) { const [f, p] = LOCAL[o]; for (const x of shuf(sp_(p)).slice(0, own.length > 1 ? 9 : 99)) loc.push(f[(k * 2 + ri(0, 1)) % f.length].replace('#', x)); } }
+    if (!P) { const own = LOCAL[c.id] ? [c.id] : traktN(c.c); for (let k = 0; k < (LAND_[c.c] ? 4 : 3); k++) for (const o of shuf(own)) { const [f, p] = LOCAL[o]; for (const x of shuf(sp_(p)).slice(0, own.length > 1 ? 9 : 99)) loc.push(f[(k * 2 + ri(0, 1)) % f.length].replace('#', x)); } }
     for (let t = 0; t < 9; t++) {
-      const n = G.maxN(t) - (t === S.tier ? 1 : 0), src = P ? [...P[t]] : t < 5 ? loc : shuf(sp_(NAT[c.c][t - 5])), out = [], take = a => { while (out.length < n && a.length) { const x = a.shift(); if (!used.has(x)) { used.add(x); out.push(x); } } };
+      const n = G.maxN(t) - (t === S.tier ? 1 : 0), src = P ? [...P[t]] : t < 5 ? loc : shuf(sp_(NAT[c.c][t - 5]).filter(Boolean)), out = [], take = a => { while (out.length < n && a.length) { const x = a.shift(); if (!used.has(x)) { used.add(x); out.push(x); } } };
       take(src); if (P) for (const u of [t - 1, t + 1, t + 2, t + 3]) if (P[u] && out.length < n) take(P[u].slice(G.maxN(u)));
+      if (!P && out.length < n) take(loc); // små länder har inte så många riktiga klubbar
       const hi = t === 8 ? 1.16 : 1.1, lo = t === 8 ? .84 : .86; py[t] = out.map((x, i) => G.mk1(x, G.base(t) * (hi - (hi - lo) * i / (n - 1) + (R() - .5) * .04))); if (t === S.tier) py[t].push({ me: 1, n: c.n });
     }
     S.py = py; G.axberg();
@@ -263,7 +264,9 @@ const G = {
   // Vad en placering ger: up, kv (kval), dn, eller Europaplats 0-2
   zone(pos, t = G.S.tier) { const n = G.size(t); if (t < 8) { if (pos < 3) return 'up'; if (pos === 3) return 'kv'; } else { const e = G.quali(pos); if (e) return 'eu' + e.c; } return t && pos > n - 2 ? 'dn' : t && pos === n - 2 ? 'kv' : ''; },
   // Sverige: ettan kvalar till Champions League, tvåan och trean till Conference League. Övriga länder: 1-4, 5 och 6.
-  quali: pos => G.club.c === 'se' ? (pos === 1 ? { c: 2, q: 1 } : pos < 4 ? { c: 0, q: 1 } : null) : pos < 5 ? { c: 2, q: 0 } : pos === 5 ? { c: 1, q: 0 } : pos === 6 ? { c: 0, q: 1 } : null,
+  // Europaplatser efter hur högt landet står. A: fyra raka till Champions League. F: tre raka och en i kval. B: ettan rakt in. C: allt går via kval
+  qk: () => LAND_[G.club.c]?.q || (G.club.c === 'se' ? 'C' : 'A'),
+  quali: pos => G.qk() === 'C' ? (pos === 1 ? { c: 2, q: 1 } : pos < 4 ? { c: 0, q: 1 } : null) : G.qk() === 'B' ? [null, { c: 2, q: 0 }, { c: 2, q: 1 }, { c: 1, q: 1 }, { c: 0, q: 1 }][pos] || null : G.qk() === 'F' && pos === 4 ? { c: 2, q: 1 } : pos < 5 ? { c: 2, q: 0 } : pos === 5 ? { c: 1, q: 0 } : pos === 6 ? { c: 0, q: 1 } : null,
   need: () => G.S.tier < 8 ? G.S.tier + 2 : 9,
   next() {
     const S = G.S, e = S.eu, L = S.lg.fx[S.lg.r];
@@ -394,7 +397,7 @@ const G = {
     }
     for (const [b, up, dn] of mv) { S.py[b] = S.py[b].filter(x => !up.includes(x)).concat(dn); S.py[b + 1] = S.py[b + 1].filter(x => !dn.includes(x)).concat(up); if (b === t) r.mv.push(['Upp från ' + G.tierName(G.club, t), up.map(x => x.n)]); if (b === t - 1) r.mv.push(['Ner från ' + G.tierName(G.club, t), dn.map(x => x.n)]); }
     { // Europaplatser: ligan först, sedan cupvinnaren. Har cupvinnaren redan Champions League går platsen till nästa lag i ligan.
-      const se = G.club.c === 'se', D = ord[8].map((x, i) => ({ n: x.n, ...G.quali(i + 1) })).filter(x => x.c !== undefined), cw = S.dc.ch, has = D.find(x => x.n === cw), el = { c: 1, q: se ? 1 : 0 };
+      const se = 'BC'.includes(G.qk()), D = ord[8].map((x, i) => ({ n: x.n, ...G.quali(i + 1) })).filter(x => x.c !== undefined), cw = S.dc.ch, has = D.find(x => x.n === cw), el = { c: 1, q: se ? 1 : 0 };
       if (!has) D.push({ n: cw, ...el }); else if (has.c < 2) Object.assign(has, el); else { const nx = D.find(x => x.c < 1) || D.find(x => x.c < 2); if (nx) Object.assign(nx, el); }
       S.euD = D.filter(x => x.n !== G.club.n); const mine = D.find(x => x.n === G.club.n); S.euN = mine ? { c: mine.c, q: mine.q } : null; r.cw = cw;
     }

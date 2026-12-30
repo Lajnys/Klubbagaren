@@ -214,10 +214,11 @@ Virtus Entella=Arkaderna:oldtown|Slottet:slott|Stranden:beach|Domkyrkan:capitol|
 };
 // Korta tillägg i listan ovan ger rätt färg och form
 const UTO = { kyrka: { s: { k: '#b5a98f', r: '#6b7d74', h: 5.4, s: 5, sm: 1 }, t: { k: '#c9b99a', t: 'tva', h: 5, s: 1.6, tr: '#8a7f6c' }, m: { k: '#a5523d', r: '#8c3f2e', t: 'tva', h: 6, s: 1, tr: KOP }, l: { k: '#a5523d', r: KOP, t: 'lykta', tr: KOP, h: 6, s: 4 }, r: { k: '#b5604a', r: '#6b6f70', t: 'lykta', kor: 1 }, g: { k: '#d9bd8a', r: '#a8613f', t: 'lykta', h: 7, s: 2, tr: '#c9a56c' } }, palats: { v: { c: '#eee9da' }, g: { c: '#e6cf94' }, t: { c: '#c4774a' } }, domen: { d: { c: '#6b675e' }, v: { c: '#efeae0' } }, porten: { h: { h: 1 } }, gittertorn: { b: { b: '#a5472f' } }, fyr: { r: { b: '#c4242e' } }, hogar: { e: { en: 1 } }, duomo: { v: { r: '#8f9ba0' } }, church: { s: { c: '#e4e0d6', st: 1 } } };
-if (typeof LM !== 'undefined') for (const k in UT) for (const s of UT[k].split('|')) { const [n, m, o] = s.split(':'); if (!LM[m]) console.error('Saknar modell', m, n); if (o && !UTO[m]?.[o]) console.error('Saknar tillägg', m, o, n); }
+if (typeof LM !== 'undefined') for (const [k, v] of [...Object.entries(UT), ...Object.entries(LMO)]) for (const s of v.split('|')) { const [n, m, o] = s.split(':'); if (!LM[m]) console.error('Saknar modell', m, n); if (o && !UTO[m]?.[o]) console.error('Saknar tillägg', m, o, n); }
 const mk0 = makeClub;
 makeClub = function (k) {
   const c = mk0(k); if (UT[k.n]?.includes('Big Ben')) { c.city = 'London'; c.krog = 'Puben runt hörnet'; c.fik = 'Tesalongen'; } if (UT[k.n]) c.lm = UT[k.n].split('|').map(s => { const [n, m, o] = s.split(':'); return L(n, m, TX[m] || 'Alla i stan vet var det ligger.', UTO[m]?.[o]); });
+  else if (LMO[k.o] && k.c !== 'se') c.lm = LMO[k.o].split('|').map(s => { const [n, m, o] = s.split(':'); return L(n, m, TX[m] || 'Alla i stan vet var det ligger.', UTO[m]?.[o]); });
   else if (k.c === 'se') for (const l of c.lm) { const x = [l.n, l.m, l.d, l.o]; if (['church', 'stonebridge', 'dock', 'lighthouse'].includes(l.m)) { svensk(x); l.m = x[1]; l.o = x[3]; } }
   if (k.c === 'se' && k.t >= 6 && k.o === 'Örebro') c.lm = TW.Örebro.map(x => L(...x)); c.lmT = LMT(c.lm.length); return c;
 };

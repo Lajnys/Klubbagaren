@@ -27,6 +27,7 @@ const SPO_R = ['Aurora Mobil', 'Meridian Air', 'Vega Energi', 'Trygghus', 'Nordf
   en: [[o => `${o} Bakery`, o => `${o} Plumbing & Sons`, o => `The ${o} Arms`, o => `${o} Taxis`], ['Three Rivers Ale', 'Pennine Motors', 'Harbour Fish & Chips', 'Oakfield Homes'], ['Albion Mobile', 'Crown & Anchor Bank', 'Britannic Air', 'Channel Energy']],
   de: [[o => `Bäckerei ${o}`, o => `Autohaus ${o}`, o => `Metzgerei ${o}`, o => `Elektro ${o}`], ['Schwarzwald Uhren', 'Brauhaus Adler', 'Nordsee Fisch', 'Rheintal Logistik'], ['Adler Mobil', 'Rheinbank', 'Blitz Energie', 'Alpen Automobile']],
   es: [[o => `Panadería ${o}`, o => `Talleres ${o}`, o => `Bodega ${o}`, o => `Ferretería ${o}`], ['Aceites del Sur', 'Cerámica Azul', 'Bodegas del Río', 'Frutas del Sol'], ['Banco del Sol', 'Aire Ibérico', 'Costa Energía', 'Luna Móvil']],
+  xx: [[o => `Bageriet i ${o}`, o => `Rörfirman i ${o}`, o => `Bilverkstan i ${o}`, o => `${gen_(o)} El`], ['Tre Broar Bryggeri', 'Bergslagret Bygg', 'Fjordens Fisk', 'Gamla Hamnens Åkeri', 'Solgårdens Livs'], ['Kontinent Mobil', 'Europabanken', 'Polstjärnan Air', 'Vindros Energi', 'Merkur Försäkring']],
   it: [[o => `Panificio ${o}`, o => `Officina ${o}`, o => `Caffè ${o}`, o => `Edilizia ${o}`], ['Pastificio Aurora', 'Marmi del Nord', 'Oleificio Collina', 'Vespaio Moto'], ['Banca del Po', 'Aria Italica', 'Vulcano Energia', 'Stella Mobile']]
 };
 const bas14 = { newSeason: G.newSeason, migrate: G.migrate };
@@ -35,7 +36,7 @@ Object.assign(G, {
   spNamn() {
     const c = G.club, t = G.S.tier, k = RID[c.id] || {}, o = (c.city || k.o || '').split(',')[0].trim(), ok = /^[A-ZÅÄÖ][a-zåäöéü]/.test(o) && o.length < 17 && !/ (UF|IF|FF)$|Allmänna/.test(o);
     let L, D, B, Rk; if (c.c === 'se') { const [d, b] = (SPO_D[k.r] || SPO_D['Örebro län']).split('/').map(x => x.split('|')); L = SPO_K[c.n] ? SPO_K[c.n].split('|') : ok ? SPO_L.map(f => f(o)) : d; D = d; B = b; Rk = SPO_R; }
-    else { const U = SPO_U[c.c] || SPO_U.en; L = U[0].map(f => f(o || c.s)); D = U[1]; B = U[2]; Rk = U[2]; }
+    else { const U = SPO_U[c.c] || SPO_U.xx; L = U[0].map(f => f(o || c.s)); D = U[1]; B = U[2]; Rk = U[2]; }
     if (t > 6 && c.c === 'se' && !SPO_K[c.n] && ok) L = SPO_LB.map(f => f(o)); const v = t < 4 ? [L, L, L, D] : t < 7 ? [L, D, D, B] : [B, B, L, Rk], ut = []; for (const a of v) { const x = shuf(a).find(n => !ut.includes(n)); if (x && ut.length < 3) ut.push(x); } return shuf(ut);
   },
   newSeason() { const r = bas14.newSeason(), n = G.spNamn(); G.S.so.forEach((o, i) => { if (n[i]) o.n = n[i]; }); G.S.spl = 1; return r; },

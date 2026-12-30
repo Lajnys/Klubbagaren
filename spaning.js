@@ -18,7 +18,7 @@ Object.assign(G, {
     const S = G.S, P = S.py, c = G.club, inn = new Set(P.flat().map(x => x.n)), bast = (t, v) => { const a = P[t].map((x, i) => [x.me ? NaN : x.st * v, i]).filter(x => x[0] === x[0]).sort((a, b) => b[0] - a[0]); return a.length ? P[t].splice(a[0][1], 1)[0] : null; };
     for (let t = 8; t > 0; t--) { while (P[t].length > G.maxN(t)) { const x = bast(t, -1); if (!x) break; P[t - 1].push(x); } while (P[t].length < G.maxN(t)) { const x = bast(t - 1, 1); if (!x) break; P[t].push(x); } }
     while (P[0].length > G.maxN(0)) { if (!bast(0, -1)) break; } if (P[0].length >= G.maxN(0)) return;
-    const [f, o] = LOCAL[LOCAL[c.id] ? c.id : { en: 'nff', de: 'bvb', es: 'ath', it: 'gen' }[c.c] || 'osk'], N = shuf(f.flatMap(a => sp_(o).map(b => a.replace('#', b)))); while (P[0].length < G.maxN(0) && N.length) { const n = N.pop(); if (!inn.has(n) && n !== c.n) { inn.add(n); P[0].push(G.mk1(n, G.base(0) * (.88 + R() * .2))); } }
+    const [f, o] = LOCAL[LOCAL[c.id] ? c.id : traktN(c.c)[0]], N = shuf(f.flatMap(a => sp_(o).map(b => a.replace('#', b)))); while (P[0].length < G.maxN(0) && N.length) { const n = N.pop(); if (!inn.has(n) && n !== c.n) { inn.add(n); P[0].push(G.mk1(n, G.base(0) * (.88 + R() * .2))); } }
   },
   newSeason() { G.fyll(); G.jamna(); return bas18.newSeason(); },
   mot: (a, b) => MOT[a]?.[b]?.[0] || 0,
