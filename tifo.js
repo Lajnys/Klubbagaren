@@ -105,7 +105,7 @@ const D=[
 ['Halvorna','Pappersark i klubbens färger',{},x=>mos(x,(q,w,h)=>{q.fillStyle=K;q.fillRect(0,0,w/2,h);q.fillStyle=W;q.fillRect(w/2,0,w/2,h)}),()=>['VI ÄR '+cap(O.ort),K,W]],
 ['Ränderna','Pappersark, hela läktaren',{},x=>mos(x,(q,w,h)=>{for(let i=0;i<11;i++){q.fillStyle=i%2?W:K;q.fillRect(i*w/11,0,w/11+1,h)}})],
 ['Schackbrädet','Pappersark',{},x=>mos(x,(q,w,h)=>{for(let i=0;i<9;i++)for(let j=0;j<4;j++){q.fillStyle=(i+j)%2?W:K;q.fillRect(i*w/9,j*h/4,w/9+1,h/4+1)}})],
-['Bokstäverna','Pappersark med klubbens namn',{},x=>mos(x,(q,w,h)=>{q.fillStyle=K;q.fillRect(0,0,w,h);txt(q,O.t,w/2,h*.56,h*.86,W,w*.92)})],
+['Bokstäverna','Pappersark med klubbens namn',{},x=>mos(x,(q,w,h)=>{q.fillStyle=K;q.fillRect(0,0,w,h);const p=/[ÅÄÖ]/.test(O.t);txt(q,O.t,w/2,h*(p?.6:.54),h*(p?.7:.84),W,w*.92)})],
 ['Årtalet','Pappersark till jubileet',{},x=>mos(x,(q,w,h)=>{q.fillStyle=W;q.fillRect(0,0,w,h);q.fillStyle=K;q.fillRect(0,0,w,h*.16);q.fillRect(0,h*.84,w,h*.16);txt(q,O.ar,w/2,h*.53,h*.7,K,w*.9)}),()=>[O.grund?'SEDAN DAG ETT':'EN SÄSONG TILL',W,K]],
 ['Solstrålarna','Pappersark bakom en duk',{},x=>{mos(x,(q,w,h)=>rays(q,w,h,w/2,h*1.02,K,W,11));duk(x,PW/2-75,SY+92,150,160,(q,w,h)=>{q.fillStyle=G;q.beginPath();q.arc(w/2,h/2,74,0,7);q.fill();shield(q,w/2,h/2-3,.9)})}],
 ['Jätteskölden','Duk som rullas ut från taket',{},x=>duk(x,PW/2-150,SY+6,300,256,(q,w,h)=>{q.fillStyle='#e9e9e4';q.fillRect(0,0,w,h);q.fillStyle=K;for(let i=0;i<6;i++)q.fillRect(i*w/6,0,w/12,h);q.fillStyle='#e9e9e4';q.fillRect(w*.15,0,w*.7,h);shield(q,w/2,h/2-6,2)})],
@@ -180,7 +180,7 @@ Object.assign(G, {
   // Klackens tifo i en hemmamatch, eller null. Särskilda matcher får sina egna, annars ungefär tre av fyra matcher och aldrig två hemmamatcher i rad utan. De senaste fem visas inte igen direkt
   tifoV(m) {
     const S = G.S; if (m.spec || !m.home && !m.fin || m.att < 60) return null; const key = [S.season, m.k, m.k === 'L' ? S.lg.r : S.stat.m || 0, m.opp.n].join('|'); if (S.tfv?.[0] === key) return { i: S.tfv[1], key, val: 1 };
-    const h = hash(key), L = S.lg, liga = m.k === 'L', hem = liga ? L.fx.slice(L.r + 1).every(q => !q.some(([a, b]) => a === 0)) : 0, forsta = liga && !L.fx.slice(0, L.r).some(q => q.some(([a]) => a === 0)), pick = a => { const k = a.filter(G.tifoKan), n = k.filter(x => !S.tfs?.includes(x)), v = n.length ? n : k; return v[h % v.length]; }, tb = liga ? G.table() : []; let i = -1;
+    const h = hash(key), L = S.lg, liga = m.k === 'L', hem = liga ? L.fx.slice(L.r + 1).every(q => !q.some(([a, b]) => a === 0)) : 0, forsta = liga && !L.fx.slice(0, L.r).some(q => q.some(([a]) => a === 0)), dag = !G.tid(m).kv, pick = a => { const k = a.filter(i => G.tifoKan(i) && !(dag && (i === TI.ljus || i === TI.norr))), n = k.filter(x => !S.tfs?.includes(x)), v = n.length ? n : k; return v[h % v.length]; }, tb = liga ? G.table() : []; let i = -1;
     if (liga && (G.tifoG() || forsta && S.cups.some(x => x[0] === S.season - 1 && x[1] < 9))) i = TI.guld;
     else if (hem && G.tifoO().kap) i = TI.avsked;
     else if (m.db) i = pick([TI.derby, TI.nav, TI.stad, TI.tolv, TI.fab, TI.beng, TI.derby, TI.kaos, TI.delar, TI.skane]);
@@ -190,7 +190,7 @@ Object.assign(G, {
     else if (forsta && S.season % 5 === 0) i = TI.ar;
     else if (liga && L.r > 9 && tb.length && tb[tb.length - 1].me && h % 6 === 0) i = TI.tyst;
     else if (liga && L.r > L.fx.length * .7 && tb.findIndex(x => x.me) < 2 && h % 2 === 0) i = TI.hem;
-    else if (S.tfu || h % 3) i = pick(S.tier < 3 ? [0, 1, 12, 14, 17, 27, 2, 21, TI.hus, TI.syskon, TI.skane] : [0, 1, 2, 3, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 23, 27, 28, TI.skane, TI.skane, TI.spar, TI.spar, TI.delar, TI.hus, TI.kaos, TI.syskon, TI.tran]);
+    else if (S.tfu || h % 3) i = pick(S.tier < 3 ? [0, 1, 12, 14, 17, 27, 2, 21, TI.hus, TI.syskon, TI.skane] : [...(dag ? [] : [TI.ljus, TI.norr, TI.ljus]), 0, 1, 2, 3, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 23, 27, 28, TI.skane, TI.skane, TI.spar, TI.spar, TI.delar, TI.hus, TI.kaos, TI.syskon, TI.tran]);
     return i < 0 ? { i: -1, key } : { i, key };
   },
   tifoB(m, i) { const v = G.tifoV(m); if (v) G.S.tfv = [v.key, i]; },

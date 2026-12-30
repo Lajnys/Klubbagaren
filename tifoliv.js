@@ -90,7 +90,7 @@ void main(){ float r=length(uv);
     // Rita om till en ny duk. y: läktarens mått { W, H, co, si, y0, z0 }
     satt(i, o, y) { Q.bort(); const k = Object.keys(TI).find(n => TI[n] === i), m = TLIV.S[k] ?? 0; L = { ...y, k, m, a: o.a, b: o.b, g: o.g, d: 0 }; if (m >= 0) { const c = TIFO.duk(i, o); tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); for (const [n, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, n, v); const r = TLIV.RU[k]; L.R = r ? TIFO.del(r) : [2, 2, 2, 2]; } },
     bort() { if (tx) gl.deleteTexture(tx); tx = null; L = null; }, finns: () => !!L, sort: () => L?.k,
-    tom() { nf = np = 0; }, flagga, bengal,
+    tom() { nf = np = 0; }, flagga, bengal, sken: (x, y, z, s, c, a) => prick(x, y, z, s, s, 0, 1, 0, c, a),
     // Räkna fram bilden för tiden T. d: hur mycket av tifot som är framme
     steg(T, d) { if (!L) return; L.d = d; L.T = T; if (d > .01) FX_[L.k]?.(T, d, L.a, L.b, L.g); },
     rita(T) {

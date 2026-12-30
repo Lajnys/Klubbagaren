@@ -109,7 +109,7 @@ function mast(g, x, z, h, s = 1) { g.beam([x, 0, z], [x, h, z], .16 * s, '#c8ced
 
 // Arenan: planen är 8 x 12. Fler rader, tak och hörn för varje nivå.
 function arenaGeo(l, a, b, gr = { k: l < 9 ? 'nno' : 'hv', sl: 8 }) {
-  const g = new Geo(), seats = [], X = 4, Z = 6, dp = .46, hh = .34;
+  const g = new Geo(), seats = [], lj = [], X = 4, Z = 6, dp = .46, hh = .34;
   planGeo(g, l, gr);
   const ln = (x, z, w, d) => g.box(x, .1, z, w, .012, d, WHITE), t = .07;
   ln(0, 6, 8, t); ln(0, -6, 8, t); ln(4, 0, t, 12); ln(-4, 0, t, 12); ln(0, 0, 8, t);
@@ -136,11 +136,11 @@ function arenaGeo(l, a, b, gr = { k: l < 9 ? 'nno' : 'hv', sl: 8 }) {
   if (l >= 5) roof(0, 12.2); if (l >= 7) roof(1, 12.2); if (l >= 9) roof(2, 9);
   if (l >= 6 && S[0]) for (const s of [0, 1]) for (let i = 0; i < 6; i++) { const d = S[s]; g.box(d.sg * (X + d.o + .12), .2, -5 + i * 2, .14, d.h * .8, 1.5, i % 2 ? b : a); }
   const mo = l < 8 ? [X + 2 + rows * .2, Z + 2 + rows * .2] : [X + S[0].o * .92, Z + S[0].o * .92];
-  if (l >= 4) for (const x of [-1, 1]) for (const z of [-1, 1]) mast(g, x * mo[0], z * mo[1], 5 + l * .42, 1 + l * .05);
+  if (l >= 4) for (const x of [-1, 1]) for (const z of [-1, 1]) { mast(g, x * mo[0], z * mo[1], 5 + l * .42, 1 + l * .05); lj.push([x * mo[0], 5.4 + l * .44, z * mo[1], 1 + l * .05]); }
   if (l >= 3) for (const x of [-4.62, 4.62]) for (let i = 0; i < 6; i++) g.box(x, .06, -5 + i * 2, .08, .38, 1.9, ['#e8b71c', WHITE, '#d8402f', '#2f7fb5', WHITE, '#3f8f58'][i]);
   if (l >= 10) { g.box(0, S[2].h + 1.8, -(Z + S[2].o - .4), 3.4, 1.9, .3, DARK); g.kind = 2; g.box(0, S[2].h + 2, -(Z + S[2].o - .6), 3, 1.5, .1, '#bfe6ff'); g.kind = 0; }
   if (l >= 12) for (const x of [-1, 1]) { const o = X + S[0].o; g.arc(q => [x * (o - 1.4 * Math.sin(q * Math.PI)), .2 + Math.sin(q * Math.PI) * 13, -8 + q * 16], 22, .45, a === '#15171a' ? WHITE : a); for (let i = 3; i < 20; i++) { const q = i / 22, y = .2 + Math.sin(q * Math.PI) * 13; g.beam([x * (o - 1.4 * Math.sin(q * Math.PI)), y, -8 + q * 16], [x * (o - .6), S[0].h + 1.6, (-8 + q * 16) * .72], .05, WHITE); } }
-  return { g, seats };
+  return { g, seats, lj, mo };
 }
 
 function bld(id, club, l) {
