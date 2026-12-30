@@ -7,16 +7,16 @@ const NARKV = { MV: .3, MB: 7, HB: 6.5, VB: 6.5, CDM: 8, CM: 6.5, CAM: 4.5, HM: 
 const bas23 = { match: G.match, sub: G.sub, noSub: G.noSub, goal: G.goal, shotx: G.shotx, rate_: G.rate_, put: G.put, give: G.give, scorers: G.scorers, loan: G.loan, endSeason: G.endSeason, farmTick: G.farmTick, bid: G.bid };
 Object.assign(G, {
   // ---- Egna matcher ----
-  match(t) { const m = bas23.match(t); m.fr = {}; m.ti = {}; for (const id of m.used) m.fr[id] = 0; return m; },
-  sub(m, i, p) { const o = m.lu[i]?.p, r = bas23.sub(m, i, p); if (r && m.fr) { if (o) m.ti[o.id] ??= m.min; if (p) m.fr[p.id] ??= m.min; } return r; },
-  noSub(m, i) { const p = m.lu[i].p; if (p && m.ti) m.ti[p.id] ??= m.min; return bas23.noSub(m, i); },
+  match(t) { const m = bas23.match(t); m.fr = {}; m.ut_ = {}; for (const id of m.used) m.fr[id] = 0; return m; },
+  sub(m, i, p) { const o = m.lu[i]?.p, r = bas23.sub(m, i, p); if (r && m.fr) { if (o) m.ut_[o.id] ??= m.min; if (p) m.fr[p.id] ??= m.min; } return r; },
+  noSub(m, i) { const p = m.lu[i].p; if (p && m.ut_) m.ut_[p.id] ??= m.min; return bas23.noSub(m, i); },
   // Passningen till målet: en medspelare som är bra på passningar och inlägg
   goal(m, e) {
     bas23.goal(m, e); if (e.s || m.spec || e.hc || e.mo === 'P' || e.mo === 'F') return; const g = m.sc[m.sc.length - 1]; if (!g || g.s || R() > .76) return;
     const i = G.wpick(m.lu.map((x, i) => x.out || i === e.i ? 0 : PASSV[x.sp] * (x.p ? clamp((G.a(x.p, 'pa') * .6 + G.a(x.p, 'il') * .4) / Math.max(1, x.p.sk), .5, 1.4) : .6))), p = m.lu[i]?.p; if (p && i !== e.i) { g.as = p.id; g.an = p.n; }
   },
   shotx(m, e) { bas23.shotx(m, e); if (e.s && !m.spec) m.sl[m.sl.length - 1].k = m.lu[0]?.p?.id; },
-  minut_(m, id) { const e = m.ev.find(x => x.id === id && x.t !== 'y'); return Math.max(1, Math.round(Math.min(90, m.ti?.[id] ?? 90, e ? e.min : 90) - (m.fr?.[id] || 0))); },
+  minut_(m, id) { const e = m.ev.find(x => x.id === id && x.t !== 'y'); return Math.max(1, Math.round(Math.min(90, m.ut_?.[id] ?? 90, e ? e.min : 90) - (m.fr?.[id] || 0))); },
   // Närkamper och brytningar för en spelare. v: lagets andel vunna närkamper, q: hur bra han är för nivån
   forsv(p, sp, mn, v = 50, q = 1) { const k = mn / 90, nt = poi(NARKV[sp] * k), u = clamp((v + (G.a(p, 'ta') / Math.max(1, p.sk) - .8) * 25 + (q - 1) * 30) / 100, .22, .8); let nk = 0; for (let i = 0; i < nt; i++) if (R() < u) nk++; return { nt, nk, br: poi(BRYTV[sp] * k * clamp(G.a(p, 'sp') / Math.max(1, p.sk), .6, 1.3)) }; },
   asN: (m, id) => m.sc.filter(x => !x.s && x.as === id).length, raN: (m, id) => m.sl.filter(x => x.s && x.k === id && x.o && !x.g).length,

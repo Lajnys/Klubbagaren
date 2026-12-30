@@ -11,7 +11,7 @@ const PLANS = {
 const CK = k => k === 'C' || k === 'D' ? k : 'EKQ'.includes(k) ? 'E' : 'L', CKN = { L: 'serien', C: 'cupen', D: 'DM', E: 'Europa' };
 const HURTS = ['sträckning', 'stukad fot', 'smäll på knät', 'ont i ljumsken', 'hjärnskakning', 'blåmärke på vaden'];
 // Namn som alltid blir samma för samma lag och nummer
-const seedName = (land, team, j) => { let h = 17 + j * 7919; for (const c of team) h = (h * 33 + c.charCodeAt(0)) % 2147483647; const r = () => (h = h * 16807 % 2147483647) / 2147483647, K = ['no', 'bk', 'af', 'mo', 'sa', 'fr', 'en', 'de', 'es', 'it', 'se']; r(); const k = !land || r() < .22 ? K[r() * 11 | 0] : land, [f, e] = FOLK[k]; return f[r() * f.length | 0] + ' ' + e[r() * e.length | 0].replace(/^(de|van)-/, '$1 '); };
+const seedName = (land, team, j) => { let h = 17 + j * 7919; for (const c of team) h = (h * 33 + c.charCodeAt(0)) % 2147483647; const r = () => (h = h * 16807 % 2147483647) / 2147483647; r(); return namn_(!land || r() < .22 ? utl_(land, r) : land, r); };
 const base_ = { endMatch: G.endMatch, endSeason: G.endSeason, newSeason: G.newSeason, migrate: G.migrate };
 const tot = m => m.agg ? [m.agg[0] + m.g[0], m.agg[1] + m.g[1]] : m.g; // ställningen sammanlagt i dubbelmöten
 Object.assign(G, {

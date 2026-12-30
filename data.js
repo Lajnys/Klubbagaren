@@ -120,7 +120,7 @@ const G = {
   // luck höjer chansen till fler stjärnor
   player(sk, pos, luck = 0) {
     const S = G.S, N = new Set([...(S.pl || []), ...(S.mk || [])].map(p => p.n)), sp = SPG[pos] && pos !== 'MV' ? pos : pick(SPW[pos]); pos = SPG[sp]; sk = clamp(Math.round(sk), 3, 99); let k = POT.findIndex(x => x[1] > sk); if (k < 0) k = 4;
-    while (k < 4 && R() < .3 + luck) k++; return { id: ++pid, n: nameFor(G.club.c, .12 + .045 * (S.tier || 0), N), pos, sp, ft: footFor(sp), sk, pot: Math.max(sk, ri(...POT[k])), job: 0 };
+    while (k < 4 && R() < .3 + luck) k++; return { id: ++pid, n: nameFor(G.club.c, .06 + .05 * (S.tier || 0), N), na: NATK[nmLand], pos, sp, ft: footFor(sp), sk, pot: Math.max(sk, ri(...POT[k])), job: 0 };
   },
   // from: nivån man börjar på. Högre upp följer lag, arena, hus och kassa med.
   fresh(id, from = 0) {
