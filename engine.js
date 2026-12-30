@@ -110,7 +110,7 @@ precision mediump float; void main(){}`;
   gl.enable(gl.DEPTH_TEST);
 
   const E = {
-    gl, meshes: new Set(), dirty: true, sun: [.52, .70, .48], fog: [.80, .89, .93], tint: [1, 1, 1], T: 0,
+    gl, efter: [], meshes: new Set(), dirty: true, sun: [.52, .70, .48], fog: [.80, .89, .93], tint: [1, 1, 1], T: 0,
     cam: { x: 0, z: 2, y: 0, yaw: .5, pitch: .78, dist: 95, fov: .5 }, W: 1, H: 1,
     mesh(geo, o = {}) {
       const m = { n: geo.v.length / 10, vao: gl.createVertexArray(), buf: gl.createBuffer(), x: 0, y: 0, z: 0, r: 0, s: 1, vis: true, cast: true, ...o };
@@ -157,7 +157,7 @@ precision mediump float; void main(){}`;
       gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(...E.fog, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       const u = main.u; gl.useProgram(main.p); gl.uniformMatrix4fv(u.VP, false, E.VP); gl.uniformMatrix4fv(u.LVP, false, E.LVP);
       gl.uniform3fv(u.sun, E.sn); gl.uniform3fv(u.eye, E.eye); gl.uniform3fv(u.fog, E.fog); gl.uniform3fv(u.tint, E.tint); gl.uniform1f(u.T, t); gl.uniform1f(u.far, Math.max(150, E.cam.dist * 1.9)); gl.uniform1i(u.S, 0);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, st); E.draw(main, false);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, st); E.draw(main, false); for (const f of E.efter) f(t);
     }
   };
   return E;
