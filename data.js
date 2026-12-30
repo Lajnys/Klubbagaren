@@ -238,7 +238,7 @@ const G = {
   pyramid() {
     const S = G.S, c = G.club, used = new Set([c.n]), py = [], P = realPool(RID[c.id]); let loc = [];
     // Sverige: riktiga lag på varje nivå. Övriga länder: orter i trakten på de fem lägsta nivåerna.
-    if (!P) { const own = LOCAL[c.id] ? [c.id] : traktN(c.c); for (let k = 0; k < (LAND_[c.c] ? 4 : 3); k++) for (const o of shuf(own)) { const [f, p] = LOCAL[o]; for (const x of shuf(sp_(p)).slice(0, own.length > 1 ? 9 : 99)) loc.push(f[(k * 2 + ri(0, 1)) % f.length].replace('#', x)); } }
+    if (!P) { const own = LOCAL[c.id] ? [c.id] : traktN(c.c); for (let k = 0; k < (LAND_[c.c] ? 6 : 3); k++) for (const o of shuf(own)) { const [f, p] = LOCAL[o]; for (const x of shuf(sp_(p)).slice(0, own.length > 1 ? 9 : 99)) loc.push(f[(k * 2 + ri(0, 1)) % f.length].replace('#', x)); } }
     for (let t = 0; t < 9; t++) {
       const n = G.maxN(t) - (t === S.tier ? 1 : 0), src = P ? [...P[t]] : t < 5 ? loc : shuf(sp_(NAT[c.c][t - 5]).filter(Boolean)), out = [], take = a => { while (out.length < n && a.length) { const x = a.shift(); if (!used.has(x)) { used.add(x); out.push(x); } } };
       take(src); if (P) for (const u of [t - 1, t + 1, t + 2, t + 3]) if (P[u] && out.length < n) take(P[u].slice(G.maxN(u)));
