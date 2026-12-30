@@ -176,10 +176,10 @@ Object.assign(G, {
   tifoKan: i => G.tifoFinns(i) && (i === TI.leg ? !!G.tifoO().leg : i === TI.avsked ? !!G.tifoO().kap : i === TI.tran ? !!G.tifoO().tran : true),
   // Är serien redan vunnen?
   tifoG() { const L = G.S.lg, t = G.table(), kv = L.fx.length - L.r; return L.r > 5 && t[0]?.me && G.pts(t[0]) - G.pts(t[1]) > kv * 3; },
-  // Klackens tifo i en hemmamatch, eller null. Särskilda matcher får sina egna, annars ungefär var tredje match
+  // Klackens tifo i en hemmamatch, eller null. Särskilda matcher får sina egna, annars ungefär tre av fyra matcher och aldrig två hemmamatcher i rad utan. De senaste fem visas inte igen direkt
   tifoV(m) {
     const S = G.S; if (m.spec || !m.home && !m.fin || m.att < 60) return null; const key = [S.season, m.k, m.k === 'L' ? S.lg.r : S.stat.m || 0, m.opp.n].join('|'); if (S.tfv?.[0] === key) return { i: S.tfv[1], key, val: 1 };
-    const h = hash(key), L = S.lg, liga = m.k === 'L', hem = liga ? L.fx.slice(L.r + 1).every(q => !q.some(([a, b]) => a === 0)) : 0, forsta = liga && !L.fx.slice(0, L.r).some(q => q.some(([a]) => a === 0)), pick = a => a.filter(G.tifoKan)[h % a.filter(G.tifoKan).length], tb = liga ? G.table() : []; let i = -1;
+    const h = hash(key), L = S.lg, liga = m.k === 'L', hem = liga ? L.fx.slice(L.r + 1).every(q => !q.some(([a, b]) => a === 0)) : 0, forsta = liga && !L.fx.slice(0, L.r).some(q => q.some(([a]) => a === 0)), pick = a => { const k = a.filter(G.tifoKan), n = k.filter(x => !S.tfs?.includes(x)), v = n.length ? n : k; return v[h % v.length]; }, tb = liga ? G.table() : []; let i = -1;
     if (liga && (G.tifoG() || forsta && S.cups.some(x => x[0] === S.season - 1 && x[1] < 9))) i = TI.guld;
     else if (hem && G.tifoO().kap) i = TI.avsked;
     else if (m.db) i = pick([TI.derby, TI.nav, TI.stad, TI.tolv, TI.fab, TI.beng, TI.derby, TI.kaos, TI.delar, TI.skane]);
@@ -187,12 +187,12 @@ Object.assign(G, {
     else if (m.k === 'K' || m.k === 'E' || m.k === 'Q') i = pick([TI.europa, TI.norr, TI.land, TI.sol, TI.europa, TI.skold, TI.syskon, TI.skane, TI.skane]);
     else if (forsta && S.hof.some(e => e.t === S.season - 1) && G.tifoO().leg) i = TI.leg;
     else if (forsta && S.season % 5 === 0) i = TI.ar;
-    else if (liga && L.r > 9 && tb.length && tb[tb.length - 1].me && h % 4 === 0) i = TI.tyst;
+    else if (liga && L.r > 9 && tb.length && tb[tb.length - 1].me && h % 6 === 0) i = TI.tyst;
     else if (liga && L.r > L.fx.length * .7 && tb.findIndex(x => x.me) < 2 && h % 2 === 0) i = TI.hem;
-    else if (h % 3 === 0 && m.att > 150) i = pick(S.tier < 3 ? [0, 1, 12, 14, 17, 27, 2, 21, TI.hus, TI.syskon, TI.skane] : [0, 1, 2, 3, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 23, 27, 28, TI.skane, TI.skane, TI.spar, TI.spar, TI.delar, TI.hus, TI.kaos, TI.syskon, TI.tran]);
+    else if (S.tfu || h % 3) i = pick(S.tier < 3 ? [0, 1, 12, 14, 17, 27, 2, 21, TI.hus, TI.syskon, TI.skane] : [0, 1, 2, 3, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 23, 27, 28, TI.skane, TI.skane, TI.spar, TI.spar, TI.delar, TI.hus, TI.kaos, TI.syskon, TI.tran]);
     return i < 0 ? { i: -1, key } : { i, key };
   },
   tifoB(m, i) { const v = G.tifoV(m); if (v) G.S.tfv = [v.key, i]; },
   // Bengaler kostar en liten del av biljettpengarna i böter
-  endMatch(m) { const S = G.S, i = m.tf?.i, o = bas28.endMatch(m); if (i >= 0 && !m.tf.de) { const n = S.tfn ||= {}; n[i] = (n[i] || 0) + 1; if (i === TI.beng && o.gate > 0) { o.bot = Math.min(Math.max(0, Math.floor(S.kr)), Math.round(o.gate * .04)); S.kr -= o.bot; } } return o; }
+  endMatch(m) { const S = G.S, i = m.tf?.i, eg = !m.spec && (m.home || m.fin), o = bas28.endMatch(m); if (eg) S.tfu = i >= 0 ? 0 : 1; if (eg && i >= 0) S.tfs = [i, ...(S.tfs || [])].slice(0, 5); if (i >= 0 && !m.tf.de) { const n = S.tfn ||= {}; n[i] = (n[i] || 0) + 1; if (i === TI.beng && o.gate > 0) { o.bot = Math.min(Math.max(0, Math.floor(S.kr)), Math.round(o.gate * .04)); S.kr -= o.bot; } } return o; }
 });
