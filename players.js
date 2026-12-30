@@ -16,7 +16,7 @@ const bas2 = { player: G.player, migrate: G.migrate, endMatch: G.endMatch, endSe
 Object.assign(G, {
   a: (p, k) => p.at ? p.at[AI[k]] : p.sk, ovr: (p, sp = p.sp) => { const w = PW[sp]; let s = 0; for (let i = 0; i < 11; i++) s += w[i] * p.at[i]; return s; },
   // Taket: 99, eller 101 för en levande legend (ikon.js)
-  mx9: p => 99 + (p.iko || 0),
+  mx9: p => Math.min(101, 99 + (p.iko || 0) + (p.mod || 0)),
   jun: p => p.age < 20, vet: p => p.age > 31, top: p => Math.min(p.pot, G.skCap()), erf: p => Math.round(clamp((p.age - 15) * 3.6 + (p.mt || 0) * .35, 1, 99)),
   re(p) { p.sk = clamp(Math.round(G.ovr(p) + 1e-6), 1, Math.min(G.mx9(p), p.pot || 99)); },
   // Ger en spelare ålder, kropp och attribut som passar positionen, åldern och styrkan han redan har
