@@ -309,7 +309,7 @@ const G = {
     G.S.rep[n] = { w };
   },
   // Utan rapport syns bara ett ungefär
-  guess(o) { let h = 0; for (const c of o.n) h = (h * 7 + c.charCodeAt(0)) % 97; const m = o.st * (.93 + h / 97 * .14); return [Math.max(1, Math.round(m * .88)), Math.round(m * 1.12)]; },
+  guess(o) { let h = 0; for (const c of o.n) h = (h * 7 + c.charCodeAt(0)) % 97; const m = o.st * G.svM() * (.93 + h / 97 * .14); return [Math.max(1, Math.round(m * .88)), Math.round(m * 1.12)]; },
   endMatch(m) {
     const S = G.S, lg = S.lg, e = S.eu, res = m.g[0] > m.g[1] ? 2 : m.g[0] === m.g[1] ? 1 : 0, out = { res, msg: '' };
     const bans = G.discipline(m), gate = Math.round((m.db ? 1.2 : 1) * (1 + .05 * G.lvl('hpl')) * (m.home && !m.fin ? m.att : Math.min(m.att, CAP[m.mx])) * TICKET[m.mx] * (m.fin ? .4 : m.home ? 1 : .25)), prize = Math.round([.4, .8, 2][res] * 260 * 2.7 ** m.mx * (m.k === 'D' ? .3 : 1));

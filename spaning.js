@@ -39,7 +39,7 @@ Object.assign(G, {
   },
   // Väntade poäng för formationen, med samma formler som matchen
   formP(k, o, bl = o.bl) {
-    const O = FORMS[o.f] || FORMS['442'], L = Math.log(G.power(G.comp(), k) * (1 + clamp((FORMS[k].s[1] - O.s[1]) * .022, -.045, .045)) / o.st) * 1.7, q = Math.exp(1.1 * Math.tanh(L / 1.1)), [a, c] = G.formF(k, o.f || '442', bl), P = (l, n) => { let p = Math.exp(-l), s = [p]; for (let i = 1; i < n; i++) s.push(p *= l / i); return s; }, A = P(1.75 * q * a, 9), B = P(1.5 / q * c, 9);
+    const O = FORMS[o.f] || FORMS['442'], L = Math.log(G.power(G.comp(), k) * (1 + clamp((FORMS[k].s[1] - O.s[1]) * .022, -.045, .045)) / (o.st * G.svM())) * 1.7, q = Math.exp(1.1 * Math.tanh(L / 1.1)), [a, c] = G.formF(k, o.f || '442', bl), P = (l, n) => { let p = Math.exp(-l), s = [p]; for (let i = 1; i < n; i++) s.push(p *= l / i); return s; }, A = P(1.75 * q * a, 9), B = P(1.5 / q * c, 9);
     let w = 0, u = 0; A.forEach((x, i) => B.forEach((y, j) => { if (i > j) w += x * y; else if (i === j) u += x * y; })); return w * 3 + u;
   },
   best(o, bl) { let b = G.S.form, v = -1; for (const k in FORMS) { const x = G.formP(k, o, bl); if (x > v + 1e-9) { v = x; b = k; } } return b; },

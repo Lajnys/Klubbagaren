@@ -1,7 +1,7 @@
 // Slutspelet: ärkerivalen, ekonomin på Svår i de två högsta serierna, och storprojekten. Ingen DOM här.
 // S.riv: { n klubb, y säsonger som rival, tr tränare, sat satsning (nyckel i SATS), bu omgångar då budet kommer, k9 säsongen vi tog tränaren, m [v,o,f], st { lag: styrka i serien } }
 // S.eko: { in intäkter i år, ut kostnader i år, fi förra årets intäkter, tak lönetak }, S.skuld obetalt, S.skv varnad, S.spj: { p: { projekt: klara etapper }, nu { id, k matcher kvar, n } }
-const ARK = { n: [.9, .92], s: [.92, .97], ovr: .07, trappa: 3 }, EKS = { inc: { 7: .85, 8: .6 }, hem: 60, upp: { 7: .25, 8: .4 }, stj: 1, tak: .65, av: 6 };
+const ARK = { n: [.9, .92], s: [.875, .925], ovr: .07, trappa: 3 }, EKS = { inc: { 7: .85, 8: .6 }, hem: 60, upp: { 7: .25, 8: .4 }, stj: 1, tak: .65, av: 6 };
 const SATS = {
   anf: { n: 'köper anfallare', d: 'De skapar fler lägen mot er.', cn: 1.05 }, bak: { n: 'förstärker försvaret', d: 'Ni får färre lägen mot dem.', at: .95 },
   mitt: { n: 'bygger om mittfältet', d: 'De styr mer av matchen.', mid: -.015 }, unga: { n: 'satsar på sin akademi', d: 'Svagare nu, starkare nästa säsong.', st: -.02 }
@@ -26,7 +26,7 @@ Object.assign(G, {
     while (kvar.length) { const nh = kvar.filter(hem).length, nb = kvar.length - nh, samma = sist ? nh : nb, andra = sist ? nb : nh; const v = sist === null ? nh >= nb : samma > andra + 1 && rad < 2 || !andra ? sist : !sist, nyss = [...L.fx.slice(0, r), ...ut].slice(-3).map(mot); let k = kvar.findIndex(f => hem(f) === v && !nyss.includes(mot(f))); if (k < 0) k = kvar.findIndex(f => hem(f) === v); rad = v === sist ? rad + 1 : 1; sist = v; ut.push(kvar.splice(k, 1)[0]); }
     L.fx = [...L.fx.slice(0, r), ...ut];
   },
-  migrate() { const r = bas22.migrate(), S = G.S; G.rvInit(); if (S.eko.by !== undefined) { delete S.eko.by; if (S.skuld) { S.skuld = 0; S.skv = 0; } } G.fxJamn(); return r; }, fresh(id, f) { const S0 = G.S; bas22.fresh(id, f); G.rvInit(); return G.S; },
+  migrate() { const r = bas22.migrate(), S = G.S; G.rvInit(); if (S.eko.by !== undefined) { delete S.eko.by; if (S.skuld) { S.skuld = 0; S.skv = 0; } } G.fxJamn(); if (S.riv && !S.riv.jm) { S.riv.jm = 1; const x = G.svar() && S.riv.st && S.lg.tm.find(t => t.n === S.riv.n); if (x) S.riv.st[x.n] = x.st = +Math.min(x.st, Math.max(x.st * .9, G.power() * .915)).toFixed(1); } return r; }, fresh(id, f) { const S0 = G.S; bas22.fresh(id, f); G.rvInit(); return G.S; },
   pts: t => t.w * 3 + t.d - (t.av || 0),
   // ---- Ärkerivalen ----
   // Den klubb som oftast ligger i toppen med oss. Derbyklubbar väljs hellre
@@ -36,13 +36,13 @@ Object.assign(G, {
   rivTr: () => nameFor(G.club.c, .25, new Set()),
   rivNy(byt) {
     const S = G.S; if (S.tier !== 8) { S.riv = S.riv ? { ...S.riv, st: null, bu: [] } : null; return; } const kvar = S.riv && S.py[8].some(x => x.n === S.riv.n) && !byt, n = kvar ? S.riv.n : G.rivVal(); if (!n) { S.riv = null; return; }
-    if (!kvar) S.riv = { n, y: 0, tr: G.rivTr(), m: [0, 0, 0], ny: 1 }; const r = S.riv, sv = G.svar(), N = S.lg.fx.length, fa = r.sat; r.y++; r.sat = pick(Object.keys(SATS)); r.bu = (sv ? [.2, .5, .75] : [.5]).map(q => Math.round(N * (q + (R() - .5) * .15))); r.k9 = 0;
+    if (!kvar) S.riv = { n, y: 0, tr: G.rivTr(), m: [0, 0, 0], ny: 1, jm: 1 }; const r = S.riv, sv = G.svar(), N = S.lg.fx.length, fa = r.sat; r.y++; r.sat = pick(Object.keys(SATS)); r.bu = (sv ? [.2, .5, .75] : [.5]).map(q => Math.round(N * (q + (R() - .5) * .15))); r.k9 = 0;
     // Styrkan i serien växer fram under några säsonger. Klubbens trupp ändras inte, så köp och scouting fungerar som förut
-    const me = G.power(), w = Math.min(1, (r.y + 1) / ARK.trappa), [a, b] = sv ? ARK.s : ARK.n, X = a + R() * (b - a) + (SATS[r.sat].st || 0) + (fa === 'unga' && kvar ? .02 : 0), lyft = (x, v) => { if (v > x.st) x.st = +(x.st + (v - x.st) * w).toFixed(1); r.st[x.n] = x.st; };
+    const me = G.power(), w = Math.min(1, (r.y + 1) / ARK.trappa), [a, b] = sv ? ARK.s : ARK.n, X = a + R() * (b - a) + (SATS[r.sat].st || 0) + (fa === 'unga' && kvar ? .02 : 0), lyft = (x, v) => { x.st = +(x.st + (v - x.st) * (v > x.st ? w : x.n === n ? .7 : 0)).toFixed(1); r.st[x.n] = x.st; };
     r.st = {}; const T = S.lg.tm.filter(x => !x.me).sort((p, q) => q.st - p.st), m = T.find(x => x.n === n); if (m) lyft(m, me * X); T.filter(x => x.n !== n).slice(0, 3).forEach((x, i) => lyft(x, me * (X - ARK.ovr - .02 * i)));
   },
   rivS(n) { const v = G.S.riv?.st?.[n], x = G.S.lg.tm.find(t => t.n === n); return v ? x?.st || v : 0; }, // styrkan med tränare och medvind, bara i högsta serien
-  rivKv: () => { const r = G.S.riv, v = r && G.rivS(r.n); return v ? v / G.power() : 0; },
+  rivKv: () => { const r = G.S.riv, v = r && G.rivS(r.n); return v ? v * G.svM() / G.power() : 0; },
   info(n) { const x = bas22.info(n), v = x && G.rivS(n); return v ? { ...x, st: v } : x; },
   // Ta deras tränare: dyrt, en gång per säsong, och de blir sämre på en gång
   rivTrC: () => Math.round(G.pkost('tran', 5) * 3 + G.grBas() * 4),

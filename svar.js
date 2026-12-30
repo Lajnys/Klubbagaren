@@ -18,7 +18,7 @@ Object.assign(G, {
   // Över 85 vill man spela i högsta serien, över 90 i Europa och över 94 i Champions League
   want(p) { const t = G.S.tier, k = G.rk(); return t < 8 ? p.sk <= Math.min(85, G.base(G.rk9()) * 1.25 + 2) : p.sk <= 90 || (p.sk > 94 ? k > 10 : k > 9); },
   // ---- Svår ----
-  svar: () => !!G.S?.sv,
+  svar: () => !!G.S?.sv, svM: () => G.S?.sv ? SV.op : 1, // det motståndarna får extra i matcherna. All styrka som visas räknar med det
   satt(v) { const S = G.S; if (S.lg.r === 0 && !S.stat.m) { S.sv = v; delete S.svN; G.malSatt(); return 1; } if (v === (S.sv || 0)) delete S.svN; else S.svN = v; return 0; },
   // Trötta spelare tappar upp till en tiondel av styrkan
   eff: p => { const e = bas17.eff(p); return G.svar() && p.tr > SV.start ? e * (1 - (p.tr - SV.start) * .0018) : e; },
@@ -27,7 +27,7 @@ Object.assign(G, {
       const x = U.has(p.id) ? 21 - clamp(G.a(p, 'ko') / Math.max(1, p.sk), .4, 1.3) * 7 + (p.age > 31 ? 3 : 0) - (p.pos === 'MV' ? 8 : 0) : -20; p.tr = Math.round(clamp((p.tr || 0) + x - vila * (U.has(p.id) ? 1 : 1.3), 0, 100));
     }
   },
-  match(t) { const m = bas17.match(t); if (G.svar()) { m.op *= SV.op; G.tune(m); } return m; },
+  match(t) { const m = bas17.match(t); if (G.svar()) { m.op *= G.svM(); G.tune(m); } return m; },
   hurt(m) { // trötta skadas oftare, och det är oftast den tröttaste som går sönder
     if (!G.svar()) return bas17.hurt(m); const L = m.lu.filter((x, i) => i && x.p && !x.out), w = L.map(x => .4 + Math.max(0, (x.p.tr || 0) - 25) / 30), s = L.length ? w.reduce((a, b) => a + b, 0) / L.length : 1, n = m.hq.length;
     bas17.hurt(m); if (m.hq.length === n && s > .7 && R() < s - .7) bas17.hurt(m); if (m.hq.length > n && L.length) m.hq[m.hq.length - 1] = m.lu.indexOf(L[G.wpick(w)]);
