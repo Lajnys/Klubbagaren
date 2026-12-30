@@ -51,7 +51,7 @@ const EGEN = {}; // egna inslag i landskapet för enskilda klubbar
 const milP = m => ({ ...MIL.se, ...MIL[m.c], ...(MIL[m.c + m.z] || {}) });
 // Åns mitt. Inget annat än broar får ligga närmare än fem och en halv.
 const anZ = x => 38 + Math.sin((x + 125) / 20) * 3;
-function landGeo(m) {
+function landGeo(m, pj, bara) { // pj: storprojekten, då lämnas plats för Södra stan. bara: rita bara den stadsdelen, för klubben bara
   const g = new Geo(), p = milP(m), occ = [], nej = [], fix = [], skog = [], stor = m.s === 'stor', by = m.s === 'by', torr = m.c === 'es' && !m.z;
   let r = 7; const rnd = () => (r = r * 16807 % 2147483647) / 2147483647, pk = a => a[rnd() * a.length | 0];
   const GRUS = torr ? '#e2cfa0' : m.c === 'it' ? '#dccaa0' : '#cdb890', ASF = '#8b8f96', TROT = stor ? '#c3c4bf' : '#c6c8bc', TOMT = torr ? '#cbbf78' : m.c === 'it' ? '#b3c266' : '#98c45f';
@@ -103,7 +103,7 @@ function landGeo(m) {
   };
   // ---- Flerbostadshus. n våningar, l = butiker i bottenvåningen ----
   const bar = (x, z, w, d, n, c, l, enkel) => {
-    const h = n * .95 + .35, L = Math.max(w, d), v = d > w; g.box(x, 0, z, w, h, d, c); for (let i = l ? 1 : 0; i < n; i++) g.box(x, .42 + i * .95, z, w + .05, .45, d + .05, p.w);
+    const h = n * .95 + .35, L = Math.max(w, d), v = d > w; g.box(x, 0, z, w, h, d, c); for (let i = l ? 1 : 0; i < n; i++) { g.kind = 3 + Math.abs(Math.sin(x * 3.1 + z * 1.7 + i * 2.3) * 43.7) % .9; g.box(x, .42 + i * .95, z, w + .05, .45, d + .05, p.w); g.kind = 0; }
     if (l) { g.box(x, .1, z, w + .06, .75, d + .06, '#3c4a55'); g.box(x, .86, z, w + .5, .12, d + .5, pk(['#c4242e', '#1f7a3f', '#1d57b8', '#e8b71c'])); }
     const k = enkel ? 2 : Math.max(2, Math.round(L / 1.5)); for (let i = 0; i <= k; i++) { const q = -L / 2 + L * i / k; v ? g.box(x, 0, z + clamp(q, -L / 2 + .2, L / 2 - .2), w + .09, h, .42, c) : g.box(x + clamp(q, -L / 2 + .2, L / 2 - .2), 0, z, .42, h, d + .09, c); }
     if (torr || n > 6) { g.box(x, h, z, w + .16, .2, d + .16, col(c).map(q => q * .92)); g.box(x, h + .1, z, w * .4, .6, d * .4, '#b9bdc0'); } else g.gable(x, h, z, Math.min(w, d) * 1.1, Math.min(w, d) * (m.c === 'de' || m.c === 'se' ? .42 : .26), L * 1.02, pk(p.r), v ? 0 : Math.PI / 2, c);
@@ -114,6 +114,8 @@ function landGeo(m) {
   const villor = (x, z, w, d) => { yta(x, z, w + 1, d + 1, TOMT, .02); for (const q of [-1, 1]) for (const s of [-1, 1]) tomt(x + s * (w / 2 - 1.95), z + q * d * .25, 0, s, .8); };
   const torn = (x, z, w, h) => { const gl = rnd() < (m.c === 'en' || m.c === 'de' ? .6 : .4), c = gl ? pk(['#7fa3b5', '#6f93a8', '#9ab8c4']) : pk(p.bv), n = Math.floor(h / 1.4); g.box(x, 0, z, w + 1.4, 1.5, w + 1.4, '#9aa3a8'); g.box(x, 0, z, w, h, w, c); for (let i = 1; i < n; i++) g.box(x, .5 + i * 1.4, z, w + .06, .7, w + .06, gl ? '#cfe0e6' : p.w); for (const u of [-1, 1]) for (const v of [-1, 1]) g.box(x + u * w * .46, 0, z + v * w * .46, w * .14, h, w * .14, c); g.box(x, h, z, w * .6, 1, w * .6, '#8f979d'); if (h > 19) g.cyl(x, h + 1, z, .1, .04, 3.4, '#dfe3e6', 5); };
   const hoghus = (x, z, w, d, h) => { yta(x, z, w + 1, d + 1, TROT, .05); torn(x - 2.4, z - 2.4, 3.6, h + rnd() * 5); torn(x + 2.4, z + 2.5, 3.6, h * .75 + rnd() * 4); fix.push([x + 2.8, z - 2.8, .8], [x - 2.8, z + 2.8, .8]); };
+  if (bara) { g.v.length = 0; return distrikt({ g, gata, yta, slutet, lameller, bar, by, rnd, pk, p, TOMT, TROT }, pj, bara); }
+  if (pj) zon(0, 90, 98, 50);
   if (by) {
     // Byn: en slingrande grusväg på var sida om arenan, med tomter längs vägen och en gård längst ut
     for (const s of [-1, 1]) {
@@ -122,9 +124,9 @@ function landGeo(m) {
       gard(s * 62, 1.5, s); vag([[s * 62, 5.5], [s * 73, 5.5], [s * 73, -14]], 1);
       falt(s > 0 ? 58 : -104, s > 0 ? 104 : -58, -45, -15, s > 0 ? 0 : 1); falt(s > 0 ? 76 : -106, s > 0 ? 106 : -76, -12, 12, s > 0 ? 2 : 3); falt(s > 0 ? 58 : -104, s > 0 ? 104 : -58, 15, 34, s > 0 ? 3 : 0);
       vag([[s * 14, -40], [s * 14, -61]], 1.3); falt(s > 0 ? 38 : -88, s > 0 ? 88 : -38, 50, 68, s > 0 ? 1 : 2); falt(s > 0 ? 4 : -62, s > 0 ? 62 : -4, -90, -72, s > 0 ? 3 : 0);
-      for (let i = 0; i < 4; i++) tomt(s * (7 + i * 7.6 + (i > 1 ? 2 : 0)) + (i === 1 ? s * 5 : 0), 74, Math.PI / 2, 1, 1.4); skog.push([s * 40, -50, 7], [s * 70, -58, 11], [s * 96, 44, 8], [s * 36, 40 + s * 0, 3], [s * 100, -62, 10], [s * 72, 80, 9]);
+      for (let i = 0; i < 4; i++) { const x = s * (7 + i * 7.6 + (i > 1 ? 2 : 0)) + (i === 1 ? s * 5 : 0); if (!pj || !pjTagen(pj, x)) tomt(x, 74, Math.PI / 2, 1, 1.4); } skog.push([s * 40, -50, 7], [s * 70, -58, 11], [s * 96, 44, 8], [s * 36, 40 + s * 0, 3], [s * 100, -62, 10], [s * 72, 80, 9]);
     }
-    vag([[-52, -61], [52, -61]], 1.4); for (const x of [-46, -38, -30, -22, -5, 5, 22, 30, 38, 46]) tomt(x, -65.6, Math.PI / 2, -1, 1.7); vag([[-40, 69.8], [40, 69.8]], 1.4);
+    vag([[-52, -61], [52, -61]], 1.4); for (const x of [-46, -38, -30, -22, -5, 5, 22, 30, 38, 46]) tomt(x, -65.6, Math.PI / 2, -1, 1.7); if (!pj) vag([[-40, 69.8], [40, 69.8]], 1.4);
   } else {
     // Staden: gator i rutnät. Slutna kvarter med butiker närmast, sedan flerbostadshus och ytterst villor. I storstan kvarter hela vägen och höghus bakom.
     const N = stor ? 5 : 3, X = k => 47.1 + k * 11.4, ZS = [[-32.2, 10.4], [-18.7, 10.4], [-5.2, 10.4], [8.3, 10.4], [20.8, 8.6]];
@@ -133,7 +135,7 @@ function landGeo(m) {
       for (let k = 0; k < N; k++) ZS.forEach(([z, d], j) => { const x = s * X(k), w = 8.2; zon(x, z, w + 1.4, d + 1.4);
         if (stor) k > 2 && (j + k) % 2 ? hoghus(x, z, w, d, 10 + k * 2) : slutet(x, z, w, d, k ? 5 : 4, k < 2, k > 1); else if (k === 0) j === 2 && s > 0 ? (yta(x, z, w + 1, d + 1, '#d6cdb8', .05), g.cyl(x, .05, z, 1.3, 1.3, .5, STONE, 12), g.cyl(x, .5, z, .2, .15, 1.5, STONE, 8), [-3, 3].forEach(a => [-3.4, 0, 3.4].forEach(b => { g.box(x + a, .05, z + b, 1.5, .8, 1.1, WOOD); g.gable(x + a, 1.5, z + b, 1.6, .5, 1.9, pk(['#c4242e', '#1f7a3f', '#1d57b8', '#e8b71c'])); }))) : slutet(x, z, w, d, 3, 1); else if (k === 1) m.c === 'en' ? radhus(x, z, w, d) : lameller(x, z, w, d); else villor(x, z, w, d); });
       gata(s * 14, -48, 1.8, 18); for (let k = 0; k < (stor ? 4 : 2); k++) { const x = s * (43.6 + k * 11.4), w = 8.2; if (stor) slutet(x, 58.6, w, 10, 3, k < 1, 1); else villor(x, 58.6, w, 10.4); zon(x, 58.6, 10, 12); gata(s * (49.3 + k * 11.4), 59, 1.7, 13); } gata(s * 41, 66.6, 82, 1.8); for (const q of [-32, -25.5, -18.7, -5.2, 8.3, 20.8]) fix.push([s * 39.3, q, .75]);
-      for (let k = 0; k < (stor ? 6 : 4); k++) { const x = s * (6.6 + k * 11.4); if (stor) slutet(x, 73.4, 8.2, 9.6, 3, 0, 1); else villor(x, 73.4, 8.2, 10.4); zon(x, 73.4, 10, 12); }
+      for (let k = 0; k < (stor ? 6 : 4); k++) { const x = s * (6.6 + k * 11.4); if (pj && k < 4 && pjTagen(pj, x)) continue; if (stor) slutet(x, 73.4, 8.2, 9.6, 3, 0, 1); else villor(x, 73.4, 8.2, 10.4); zon(x, 73.4, 10, 12); }
     }
     gata(0, -57, stor ? 170 : 122, 1.9); const M = stor ? 7 : 5; for (let k = -M; k <= M; k++) { gata(k * 11.4 + 5.7, stor ? -75 : -69.5, 1.6, stor ? 35 : 24); [-63.7, -75.4, -87.1].slice(0, stor ? 3 : 2).forEach((z, j) => { const x = k * 11.4; zon(x, z, 10, 12); if (stor) j ? hoghus(x, z, 8.2, 9.6, (m.c === 'it' ? 8 : 11) + j * 4 + rnd() * 5) : slutet(x, z, 8.2, 9.6, 5, 0, 1); else j ? villor(x, z, 8.2, 10) : Math.abs(k) < 3 ? slutet(x, z, 8.2, 9.6, 3, 0, 1) : m.c === 'en' ? radhus(x, z, 8.2, 9.6) : lameller(x, z, 8.2, 9.6); }); if (stor || k % 2) gata(k * 11.4, -69.55, 11.4, 1.5); }
     // Stadsparker i hörnen bakom arenan, och kajer längs ån i storstan

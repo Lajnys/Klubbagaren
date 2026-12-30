@@ -1,5 +1,5 @@
 // Spelare och supportrar med ben som springer, armar, frisyrer och tröjnummer. En egen liten shader ritar alla i ett svep.
-function Figurer(E, MAX = 230) {
+function Figurer(E, MAX = 330) {
   const gl = E.gl, V = [], F = 24;
   // Kroppens delar: 0 bål, 1-2 lår, 3-4 underben, 5-6 armar, 7 huvud, 8 halsduk, 10-15 frisyrer. Färgplats: 0 tröja 1 byxor 2 strumpor 3 skor 4 hud 5 hår 6 hand 7 halsduk
   const lyft = (g, del, sl, uv) => { for (let i = 0; i < g.v.length; i += 10) { const p = g.v.slice(i, i + 6); V.push(...p, del, sl, ...(uv ? [p[0] / .27 + .5, (p[1] - .32) / .27] : [0, 0])); } }, G1 = f => { const g = new Geo(); f(g); return g; };
