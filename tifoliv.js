@@ -1,27 +1,29 @@
 // Tifo i rörelse: duken böljar, korten vänds, flaggor vajar, bengaler brinner. Allt räknas fram ur tiden, så inget behöver sparas mellan bilderna
 const TLIV = (() => {
   // Vilken rörelse varje tifo har: 0 tyg, 1 kort, 2 kort som vänds, 3 remsor, 4 halsdukar, 5 norrsken, 6 vågen, 7 nästan stilla. -1: ingen duk
-  const S = { halv: 2, rand: 2, schack: 2, namn: 1, ar: 1, sol: 1, land: 1, rems: 3, hals: 4, norr: 5, vag: 6, tyst: 7, derby: 2, avsked: 1, europa: 1, guld: 1, flagg: -1, stor: -1, ball: -1, ljus: -1, beng: -1, rok: -1, papp: -1 };
+  const S = { halv: 2, rand: 2, schack: 2, namn: 1, ar: 1, sol: 1, land: 1, rems: 3, hals: 4, norr: 5, vag: 6, tyst: 7, vand: 8, marke: 0, hjal: 0, livet: 0, derby: 2, avsked: 1, europa: 1, guld: 1, flagg: -1, stor: -1, ball: -1, ljus: -1, beng: -1, rok: -1, papp: -1 };
   // Ytan mitt i korten där en duk hänger: x, y, bredd, höjd i bildens mått
   const RU = { sol: [235, 92, 150, 160], land: [192, 8, 236, 254], derby: [100, 72, 420, 120], europa: [200, 60, 220, 160] };
   const sl = (i, k = 0) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }, br = v => v - Math.floor(v), kl_ = v => v < 0 ? 0 : v > 1 ? 1 : v;
   return { S, RU, sl, br, kl_ };
 })();
 function TifoLiv(E) {
-  const gl = E.gl, { sl, br, kl_ } = TLIV, MAXP = 1100, MAXF = 330;
+  const gl = E.gl, { sl, br, kl_ } = TLIV, MAXP = 1500, MAXF = 330;
   const mk = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, '#version 300 es\nprecision highp float;' + s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
   const tyg = mk(`layout(location=0) in vec2 q; uniform mat4 VP; uniform float T,M,A; uniform vec4 G,H; out vec2 uv; out float sh;
-float hj(vec2 p){ float g=A*(1.+.45*sin(T*.7+p.x*2.));
+float hj(vec2 p){ float g=A*(1.+.45*sin(T*.7+p.x*2.)); if(M>7.5) return .02*sin(p.x*22.+T*3.);
  if(M>.5&&M<2.5){ float s=fract(T*.16)*1.7-.35; return .16*exp(-pow((s-p.x)*8.,2.))+.025*sin(p.x*22.+T*3.); }
  if(M>2.5&&M<3.5){ float s=floor(p.x*13.); return g*1.25*sin(p.y*7.-T*3.4+s*1.9)*(.35+p.y*.65); }
  return g*(sin(p.x*9.-T*2.7+p.y*2.)*.55+sin(p.x*18.+T*2.1+p.y*5.)*.2+sin(p.y*7.-T*3.5+p.x*4.)*.33); }
-void main(){ uv=q; float w=hj(q), dx=(hj(q+vec2(.01,0.))-w)*100., dy=(hj(q+vec2(0.,.02))-w)*50.; sh=M>.5&&M<2.5?0.:dx*.085-dy*.075;
+void main(){ uv=q; float w=hj(q), dx=(hj(q+vec2(.01,0.))-w)*100., dy=(hj(q+vec2(0.,.02))-w)*50.; sh=M>7.5||M>.5&&M<2.5?0.:dx*.085-dy*.075;
  w+=.12+sin(q.x*21.)*.03+sin(q.x*8.+1.)*.04; float t=1.-q.y; vec3 p=vec3((q.x-.5)*G.x, H.x+t*G.y*G.w+w*G.z, H.y-t*G.y*G.z+w*G.w);
  p.x+=dx*.012*A*(M<.5?1.:0.); gl_Position=VP*vec4(p,1.); }`,
-  `in vec2 uv; in float sh; out vec4 o; uniform sampler2D B; uniform float T,M,d; uniform vec4 R; uniform vec3 a,b,tint;
+  `in vec2 uv; in float sh; out vec4 o; uniform sampler2D B; uniform float T,M,d,S; uniform vec4 R; uniform vec3 a,b,tint;
 float h1(vec2 p){ return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5); }
 void main(){ vec2 u=uv; vec4 c; float l=1.+sh;
  if(M>4.5&&M<5.5){ vec2 n=vec2(78.,26.),k=floor(u*n),f=fract(u*n)-.5; vec2 m=(k+.5)/n; float y=.5+.17*sin(m.x*7.3+T*.8)+.07*sin(m.x*17.-T*1.3)+.03*sin(m.x*31.+T*2.), e=m.y-y; float z=(e<0.?exp(e*3.):exp(-e*9.))*(.6+.4*sin(m.x*24.+T*1.7+sin(T+m.x*9.)*2.)); vec3 g=mix(vec3(.25,1.,.66),vec3(.62,.36,1.),clamp(-e*2.4,0.,1.)); float q=z*exp(-dot(f,f)*7.)*2.1*smoothstep(0.,1.,d*2.-m.x); o=vec4(g*q+vec3(1.)*pow(q,5.)*.3,q*.75); if(q<.02) discard; return; }
+ if(M>7.5){ vec2 n=vec2(78.,26.),k=floor(u*n),f=fract(u*n); vec2 m=(k+.5)/n; float h=h1(k), ap=clamp((d*1.5-m.x*.55-h*.35)*4.,0.,1.), p=max(0.,S-m.x*.3-h*.04), g=min(floor(p),2.), t=smoothstep(0.,.14,fract(p)), v=1.; if(p>=1.&&p<3.){ v=abs(cos(3.1416*t)); if(t<.5) g-=1.; }
+  vec3 q=textureLod(B,vec2(m.x,(m.y+g)/3.),0.).rgb; if(abs(f.y-.5)*2.>ap*v) discard; l=.93+.07*h; if(f.x>.95||f.y>.95) l*=.8; o=vec4(q*l*tint,1.); return; }
  bool inne=u.x>R.x&&u.x<R.z&&u.y>R.y&&u.y<R.w;
  if(M>.5&&M<2.5&&!inne){ vec2 n=vec2(78.,26.),k=floor(u*n),f=fract(u*n); vec2 m=(k+.5)/n; float h=h1(k), ap=clamp((d*1.5-m.x*.55-h*.35)*4.,0.,1.), v=1.; c=texture(B,m); if(c.a<.5) discard; c/=c.a;
   if(M>1.5){ float p=T*.27-m.x*.26-h*.025, t=smoothstep(0.,.1,fract(p)), s=floor(p)-(t<.5?1.:0.); v=abs(cos(3.1416*t)); if(mod(s,2.)>.5){ float qa=distance(c.rgb,a),qb=distance(c.rgb,b); c.rgb=qa<qb?b*(c.rgb+.1)/(a+.1):a*(c.rgb+.1)/(b+.1); c.rgb=clamp(c.rgb,0.,1.); } }
@@ -48,7 +50,7 @@ void main(){ float r=length(uv);
   const NX = 104, NY = 40, gr = []; for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const a = x / NX, b = (x + 1) / NX, c = y / NY, d = (y + 1) / NY; gr.push(a, c, a, d, b, d, a, c, b, d, b, c); }
   const fg = []; for (let x = 0; x < 9; x++) { const a = x / 9, b = (x + 1) / 9; fg.push(a, 0, 0, b, 0, 0, b, 1, 0, a, 0, 0, b, 1, 0, a, 1, 0); } fg.push(0, 0, 1, 1, 0, 1, 1, 1.03, 1, 0, 0, 1, 1, 1.03, 1, 0, 1.03, 1);
   const vT = vao(gr, 2), vF = vao(fg, 3, MAXF), vP = vao([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1], 2, MAXP);
-  let tx = null, L = null, nf = 0, np = 0;
+  let L = null, nf = 0, np = 0, Y_ = null, alla = [];
   const rgb = h => typeof h === 'string' ? hex(h) : h;
   // En flagga: plats, storlek, fas, hur mycket den svingas, mönster 0 halv 1 ränder 2 lodrätt 3 kors
   const flagga = (x, y, z, k, ph, sv, mo, a, b, u = 1) => { if (nf >= MAXF || u < .02) return; a = rgb(a); b = rgb(b).map(v => Math.round(v * 255)); vF.d.set([x, y, z, k, ph, sv, mo, u, a[0], a[1], a[2], b[0] * 65536 + b[1] * 256 + b[2]], nf++ * 12); };
@@ -63,12 +65,12 @@ void main(){ float r=length(uv);
     for (let k = 0; k < 5; k++) { const q = br(T * 1.5 + k / 5 + sl(i, 3)), n = Math.floor(T * 1.5 + k / 5 + sl(i, 3)), a = sl(n, i + k) * 6.28; prick(x + Math.cos(a) * q * .32, y + .12 + q * .45 * sl(n, k) - q * q * .75, z + .1, .035, .035, 0, 1, 0, [1, .75, .4], u * (1 - q) * 1.3); }
   };
   const rökare = (x, y, z, i, T, u, c, st = 1) => { for (let k = 0; k < 17; k++) { const q = br(T * .15 + k / 17 + sl(i)), s = (.22 + q * 1.15) * st; prick(x + (sl(i, k) - .5) * .5 + Math.sin(q * 5 + i + k) * .25 * q + q * q * .8, y + q * 2.6 * st, z - q * .25, s, s, k + q * 1.5, 0, sl(i, k + 9), c, u * .72 * Math.min(1, q * 8) * (1 - q * q)); } };
-  const papper = (n, T, u, C, fart = 1) => { for (let i = 0; i < n; i++) { const q = br(T * (.10 + .07 * sl(i, 1)) * fart + sl(i, 2)), v = T * (3 + 4 * sl(i, 3)) + i; prick((sl(i) - .5) * 10.5 + Math.sin(T * 1.6 + i) * .22, 5.6 - q * 5.3, L.z0 - 3.2 + sl(i, 4) * 4.4, .055, .037 * Math.abs(Math.cos(v)) + .006, Math.sin(v * .4 + i) * 1.6, 2, 0, C[i % C.length], u); } };
+  const papper = (n, T, u, C, fart = 1) => { for (let i = 0; i < n; i++) { const q = br(T * (.10 + .07 * sl(i, 1)) * fart + sl(i, 2)), v = T * (3 + 4 * sl(i, 3)) + i; prick((sl(i) - .5) * 10.5 + Math.sin(T * 1.6 + i) * .22, 5.6 - q * 5.3, Y_.z0 - 3.2 + sl(i, 4) * 4.4, .055, .037 * Math.abs(Math.cos(v)) + .006, Math.sin(v * .4 + i) * 1.6, 2, 0, C[i % C.length], u); } };
   // Punkt på läktarens lutning. u vänster till höger, t nerifrån och upp, w ut från läktaren
-  const ytan = (u, t, w) => [(u - .5) * L.W, L.y0 + t * L.H * L.si + w * L.co, L.z0 - t * L.H * L.co + w * L.si];
+  const ytan = (u, t, w) => [(u - .5) * Y_.W, Y_.y0 + t * Y_.H * Y_.si + w * Y_.co, Y_.z0 - t * Y_.H * Y_.co + w * Y_.si];
   const FX_ = {
     flagg: (T, u, a, b) => { for (let i = 0; i < 118; i++) { const t = sl(i, 1), p = ytan(sl(i) * .98 + .01, t * .93, .0); flagga(p[0], p[1] - .25, p[2], .95 + sl(i, 2) * .5, sl(i, 3) * 6.28, 1, i % 3, i % 2 ? a : b, i % 2 ? b : a, kl_(u * 1.6 - sl(i, 4) * .6)); } },
-    stor: (T, u, a, b) => { for (let i = 0; i < 26; i++) { const p = ytan(sl(i), .45 + sl(i, 1) * .5, 0); flagga(p[0], p[1] - .2, p[2], 1.1, sl(i, 3) * 6.28, 1, i % 3, a, b, u); } for (let i = 0; i < 7; i++) { const p = ytan((i + .5) / 7, .03 + i % 2 * .16, .25); flagga(p[0], p[1] - .3, p[2], 2.9, i * 1.9, 1.15, i % 3, i % 2 ? b : a, i % 2 ? a : b, kl_(u * 1.8 - i * .11)); } },
+    stor: (T, u, a, b) => { for (let i = 0; i < 26; i++) { const p = ytan(sl(i), .45 + sl(i, 1) * .5, 0); flagga(p[0], p[1] - .2, p[2], 1.6, sl(i, 3) * 6.28, 1, i % 3, a, b, u); } for (let i = 0; i < 7; i++) { const p = ytan((i + .5) / 7, .03 + i % 2 * .16, .25); flagga(p[0], p[1] - .3, p[2], 3.3, i * 1.9, 1.15, i % 3, i % 2 ? b : a, i % 2 ? a : b, kl_(u * 1.8 - i * .11)); } },
     skane: (T, u, a, b) => { for (let i = 0; i < 34; i++) { const v = sl(i), t = i % 2 ? .02 + sl(i, 1) * .1 : sl(i, 1), k = i % 2 ? v : (v < .5 ? v * .34 : 1 - (1 - v) * .34), p = ytan(k, t * .9, .22); i % 3 ? flagga(p[0], p[1] - .3, p[2], 1.15 + sl(i, 2) * .5, sl(i, 3) * 6.28, 1, 3, '#d3222a', '#f6c915', u) : flagga(p[0], p[1] - .3, p[2], 1.1, sl(i, 3) * 6.28, 1, 0, a, b, u); } },
     kaos: (T, u, a, b, g) => { for (let i = 0; i < 64; i++) { const p = ytan(sl(i), sl(i, 1) * .95, -.05 + .2 * (i % 2)); flagga(p[0], p[1] - .3, p[2], .95 + sl(i, 2) * .8, sl(i, 3) * 6.28, 1.1, i % 3, i % 2 ? a : b, i % 2 ? b : a, u); } for (let i = 0; i < 4; i++) { const p = ytan(.12 + i * .25, .03, .3); flagga(p[0], p[1] - .3, p[2], 2.5, i * 2.1, 1.2, i % 3, i % 2 ? b : a, i % 2 ? a : b, u); } [[.16, g], [.84, a]].forEach(([k, c], i) => { const p = ytan(k, .55, .2); rökare(p[0], p[1], p[2], i, T, u, hex(c).map(v => .15 + v * .85)); }); for (let i = 0; i < 3; i++) { const p = ytan(.3 + i * .2, .8, .3); bengal(p[0], p[1], p[2], i, T, u); } papper(150, T, u, [a, b, g].map(hex)); },
     ball: (T, u, a, b, g) => { const C = [a, b, a, b, g].map(hex), R = 13; for (let i = 0; i < 330; i++) { const q = T % R, s = 2 + sl(i, 4) * 3.2, f = Math.max(0, q - s), p = ytan(sl(i) * .98 + .01, sl(i, 1) * .97, .3), k = .115 * u * Math.min(1, q * 1.2), v = f * (.45 + sl(i, 5) * .25) + f * f * .11; if (v > 9) continue; prick(p[0] + Math.sin(T * 1.7 + i) * .05 + Math.sin(f * 1.3 + i) * .16 * Math.min(1, f) + f * f * .02, p[1] + Math.sin(T * 5 + i * 2) * .035 + v, p[2], k * .85, k * 1.1, Math.sin(T * 2 + i) * .16, 3, 0, C[i % 5], 1); } },
@@ -88,15 +90,19 @@ void main(){ float r=length(uv);
     // Flaggor, eld, rök och halsdukar hålls av dem som står på marken när det inte finns någon läktare
     mark: i => ['flagg', 'stor', 'ball', 'ljus', 'beng', 'rok', 'papp', 'kaos', 'hals', 'norr'].some(k => TI[k] === i),
     // Rita om till en ny duk. y: läktarens mått { W, H, co, si, y0, z0 }
-    satt(i, o, y) { Q.bort(); const k = Object.keys(TI).find(n => TI[n] === i), m = TLIV.S[k] ?? 0; L = { ...y, k, m, a: o.a, b: o.b, g: o.g, d: 0 }; if (m >= 0) { const c = TIFO.duk(i, o); tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); for (const [n, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, n, v); const r = TLIV.RU[k]; L.R = r ? TIFO.del(r) : [2, 2, 2, 2]; } },
-    bort() { if (tx) gl.deleteTexture(tx); tx = null; L = null; }, finns: () => !!L, sort: () => L?.k,
-    tom() { nf = np = 0; }, flagga, bengal, sken: (x, y, z, s, c, a) => prick(x, y, z, s, s, 0, 1, 0, c, a), ballong: (x, y, z, k, c, r) => prick(x, y, z, k * .85, k * 1.1, r, 3, 0, c, 1), lapp: (x, y, z, w, h, r, c, a) => prick(x, y, z, w, h * Math.abs(Math.cos(r)) + .01, r * .4, 2, 0, c, a),
+    matt(y) { Y_ = y; }, yta: ytan,
+    // Varje duk får ett nummer. Nummer 0 är huvudtifot. vepa: text på räcket längst fram
+    satt(i, o, y, vepa) { const k = vepa ? 'vepa' : Object.keys(TI).find(n => TI[n] === i), m = vepa ? 0 : TLIV.S[k] ?? 0, L_ = { ...y, k, m, a: o.a, b: o.b, g: o.g, d: 0, t: 0, tx: null, A: vepa ? .05 : m === 7 ? .04 : .23 }; if (!alla.length) { L = L_; Y_ = y; } if (m >= 0) { const c = vepa ? TIFO.vepa(i, o, vepa) : m === 8 ? TIFO.tre(o) : TIFO.duk(i, o), tx = L_.tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); for (const [n, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, n, v); const r = TLIV.RU[k]; L_.R = r ? TIFO.del(r) : [2, 2, 2, 2]; } return alla.push(L_) - 1; },
+    // Hur mycket av varje duk som är uppe just nu
+    visa(D, dt) { alla.forEach((f, i) => { const d = D[i] || 0; f.t = d > .01 ? f.t + dt : 0; f.d = d; }); }, antal: () => alla.length,
+    bort() { for (const f of alla) if (f.tx) gl.deleteTexture(f.tx); alla = []; L = null; }, finns: () => !!L, sort: () => L?.k,
+    tom() { nf = np = 0; }, flagga, bengal, fx: (k, T, u, a, b, g) => Y_ && FX_[k](T, u, a, b, g), remsa: (x, y, z, w, h, r, c, a) => prick(x, y, z, w, h, r, 2, 0, c, a), sken: (x, y, z, s, c, a) => prick(x, y, z, s, s, 0, 1, 0, c, a), ballong: (x, y, z, k, c, r) => prick(x, y, z, k * .85, k * 1.1, r, 3, 0, c, 1), lapp: (x, y, z, w, h, r, c, a) => prick(x, y, z, w, h * Math.abs(Math.cos(r)) + .01, r * .4, 2, 0, c, a),
     // Räkna fram bilden för tiden T. d: hur mycket av tifot som är framme
-    steg(T, d) { if (!L) return; L.d = d; L.T = T; if (d > .01) FX_[L.k]?.(T, d, L.a, L.b, L.g); },
+    steg(T) { for (const f of alla) { f.T = T; if (f.d > .01) FX_[f.k]?.(T, f.d, f.a, f.b, f.g); } },
     rita(T) {
-      if (!nf && !np && !(tx && L?.d > .01)) return; const V = E.VP, no = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, X = no([V[0], V[4], V[8]]), Y = no([V[1], V[5], V[9]]), Z = no(E.eye.map((v, i) => v - [0, 2, -8][i]));
+      const vis = alla.filter(f => f.tx && f.d > .01); if (!nf && !np && !vis.length) return; const V = E.VP, no = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, X = no([V[0], V[4], V[8]]), Y = no([V[1], V[5], V[9]]), Z = no(E.eye.map((v, i) => v - [0, 2, -8][i]));
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      if (tx && L.d > .01) { const u = tyg.u; gl.useProgram(tyg.p); gl.uniformMatrix4fv(u.VP, false, V); gl.uniform1f(u.T, L.T); gl.uniform1f(u.M, L.m); gl.uniform1f(u.A, L.m === 7 ? .04 : .23); gl.uniform1f(u.d, L.d); gl.uniform4f(u.G, L.W, L.H, L.co, L.si); gl.uniform4f(u.H, L.y0, L.z0, 0, 0); gl.uniform4fv(u.R, L.R); gl.uniform3fv(u.a, hex(L.a)); gl.uniform3fv(u.b, hex(L.b)); gl.uniform3fv(u.tint, E.tint); gl.uniform1i(u.B, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx); gl.bindVertexArray(vT.a); gl.drawArrays(gl.TRIANGLES, 0, vT.n); }
+      for (const L of vis) { const u = tyg.u, tx = L.tx; gl.useProgram(tyg.p); gl.uniformMatrix4fv(u.VP, false, V); gl.uniform1f(u.T, L.T); gl.uniform1f(u.M, L.m); gl.uniform1f(u.A, L.A); if (u.S) gl.uniform1f(u.S, L.t / 2.4); gl.uniform1f(u.d, L.d); gl.uniform4f(u.G, L.W, L.H, L.co, L.si); gl.uniform4f(u.H, L.y0, L.z0, 0, 0); gl.uniform4fv(u.R, L.R); gl.uniform3fv(u.a, hex(L.a)); gl.uniform3fv(u.b, hex(L.b)); gl.uniform3fv(u.tint, E.tint); gl.uniform1i(u.B, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx); gl.bindVertexArray(vT.a); gl.drawArrays(gl.TRIANGLES, 0, vT.n); }
       const inst = (p, v, n) => { gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.VP, false, V); gl.uniform3fv(p.u.X, X); gl.uniform3fv(p.u.Y, Y); if (p.u.Z) gl.uniform3fv(p.u.Z, Z); if (p.u.T) gl.uniform1f(p.u.T, Q.T || 0); gl.uniform3fv(p.u.tint, E.tint); gl.bindVertexArray(v.a); gl.bindBuffer(gl.ARRAY_BUFFER, v.i); gl.bufferSubData(gl.ARRAY_BUFFER, 0, v.d.subarray(0, n * 12)); gl.drawArraysInstanced(gl.TRIANGLES, 0, v.n, n); };
       if (nf) inst(fla, vF, nf); if (np) { gl.depthMask(false); inst(pkt, vP, np); gl.depthMask(true); }
       gl.bindVertexArray(null); gl.disable(gl.BLEND);
