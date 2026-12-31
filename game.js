@@ -149,7 +149,7 @@ const vlager = Vaderlager(E), liv = TifoLiv(E), klack = Klack(liv), trumM = E.me
 function tifoDuk(i, o, ax) {
   tifoBort(); const rad = [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14][ax - 1] || 0, lakt = ax > 3, v = rad > 6 ? .66 : lakt ? .9 : 1.25;
   if (!lakt) { const lag = liv.mark(i) ? 4 : 1; for (let j = 0; j < 20 * lag; j++) people.push({ s: [(j % 20 - 9.5) * .43 + (j / 20 | 0) % 2 * .2, .06, -7.45 - (j % 3) * .12 - (j / 20 | 0) * .55, 0], r: Math.random(), c: j % 2 ? o.a : o.b, h: pick(SKIN) }); drawCrowd(0, 0); } // utan läktare håller supportrarna upp duken
-  dukM = !lakt && liv.mark(i) ? { W: 8.7, H: 2, co: .98, si: .2, y0: 1.05, z0: -7.35 } : { W: 8.7, H: ax > 8 ? 3.1 : 3.8, co: Math.cos(v), si: Math.sin(v), y0: 1.25, z0: lakt ? -7.05 : -7.5 }; liv.satt(i, o, lakt && [TI.arenan, TI.riddar, TI.kapten, TI.arv, TI.sekel].includes(i) ? storM(ax) : lakt ? dukM : { ...dukM, stor: [TI.arenan, TI.riddar, TI.kapten, TI.arv, TI.sekel].includes(i) });
+  dukM = !lakt && liv.mark(i) ? { W: 8.7, H: 2, co: .98, si: .2, y0: 1.05, z0: -7.35 } : { W: 8.7, H: ax > 8 ? 3.1 : 3.8, co: Math.cos(v), si: Math.sin(v), y0: 1.25, z0: lakt ? -7.05 : -7.5 }; liv.satt(i, o, lakt && [TI.arenan, TI.landm, TI.stad, TI.riddar, TI.kapten, TI.arv, TI.sekel].includes(i) ? storM(ax) : lakt ? dukM : { ...dukM, stor: [TI.arenan, TI.landm, TI.stad, TI.riddar, TI.kapten, TI.arv, TI.sekel].includes(i) });
 }
 // Måtten för en jätteduk: över båda etagen på de största arenorna
 const resH = ax => ({ 9: 2.95, 10: 3.35, 11: 4 }[ax] || 4.7);
@@ -160,8 +160,8 @@ function klackStart(m, a, b, ax) {
   const lakt = ax > 3, rad = [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14][ax - 1] || 0, v = rad > 6 ? .66 : .9, o = m.tf?.o || { ...tfarg(a, b) }, hem = m.home || m.fin || m.spec, bf = hem ? m.oc : m.kit, bg = m.spec ? '#ffffff' : hem ? farg(m.opp.n, m.opp.c)[1] || '#ffffff' : G.club.b === bf ? G.club.a : G.club.b, eld = !!(m.db || m.fin || m.k === 'E' || m.riv), h = hash(m.opp.n + m.k + G.S.season + (m.tf?.i ?? 0)), prog = []; let vepa = 0, tva = 0, res = 0;
   if (!m.tf) liv.matt({ W: 8.7, H: ax > 8 ? 3.1 : lakt ? 3.8 : 1.2, co: Math.cos(v), si: Math.sin(v), y0: lakt ? 1.25 : .6, z0: lakt ? -7.05 : -7.5 }); else if (lakt && !still) {
     for (const s of G.tifoSteg(m.tf.i, h, ax > 5, eld)) prog.push(s === 'flagg' ? { n: 'flagg', s: 3.4 } : { n: liv.satt(TI[s], m.tf.o, dukM), s: s === 'vand' ? 7.6 : 3.8 });
-    prog.push({ n: 0, s: m.tf.i === TI.vand ? 8.5 : 4.6 }); if (m.tf.i !== TI.tyst) vepa = liv.satt(m.tf.i, m.tf.o, { W: 8.7, H: .66, co: .2, si: .98, y0: .62, z0: -6.9 }, h % 5 + 1); if (ax > 6 && (eld || h % 3)) { const k = [0, 1, 2, 10, 9, 14, TI.marke, TI.kaos].filter(x => x !== m.tf.i); tva = liv.satt(k[(h >> 5) % k.length], m.tf.o, dukM); }
-    if (m.tf.i === TI.riddar || m.tf.i === TI.kapten) { prog.at(-1).s = 6.4; res = liv.satt(m.tf.i, m.tf.o, { W: resH(ax), H: resH(ax), co: .3, si: .954, y0: 1.02, z0: -7.04 }, 0, 1); }
+    prog.push({ n: 0, s: m.tf.i === TI.vand ? 8.5 : 4.6 }); if (m.tf.i !== TI.tyst) vepa = liv.satt(m.tf.i, m.tf.o, { W: 8.7, H: .66, co: .2, si: .98, y0: .62, z0: -6.76 }, h % 5 + 1); if (ax > 6 && (eld || h % 3)) { const k = [0, 1, 2, 10, 9, 14, TI.marke, TI.kaos].filter(x => x !== m.tf.i); tva = liv.satt(k[(h >> 5) % k.length], m.tf.o, dukM); }
+    if ([TI.riddar, TI.kapten, TI.landm].includes(m.tf.i)) { prog.at(-1).s = 6.4; res = liv.satt(m.tf.i, m.tf.o, { W: resH(ax) * (m.tf.i === TI.landm ? 1.1 : 1), H: resH(ax) * (m.tf.i === TI.landm ? 1.1 : 1), co: .3, si: .954, y0: 1.2, z0: -6.95 }, 0, 1); }
   } else if (m.tf) prog.push({ n: 0, s: 5 });
   if (lakt && people.length > 60) { const har = new Set(people.map(p => p.s)); for (const s of seats) if (s[2] < -6.3 && Math.abs(s[0]) < 4.6 && people.length < 1500 && !har.has(s)) people.push({ s, r: Math.random(), c: a, h: pick(SKIN) }); } // klacken står tätt
   zoner(bf, bg, a, b); const fin = lakt && !still && ax > 5 && prog.length > 0 && m.tf.i !== TI.tyst && m.tf.i !== TI.barn && m.tf.i !== TI.beng && m.tf.i !== TI.eldvagg && (eld || h % 5 < 2); klack.ny({ a: o.a, b: o.b, g: o.g, bf, bg, prog, vepa, tva, fin, res }); if (m.tf && !still) m.tin = klack.nu.lang + (fin ? 2.2 : .6); m.ks = 0; m.klO = { stor: lakt, eld, tak: rad <= 9, enk: !!root.enk };
@@ -179,7 +179,7 @@ function tifoSet(m, a, b, sn) {
 }
 // Kvällsmatch: mörk stad med tända fönster och gatlyktor, och strålkastare över planen. Små planer får enkla stolpar. Sen eftermiddag ger varmt, lågt ljus
 function vaderljus(v, kv) { // väder och årstid i ljus, dis och färger
-  const A = G.arstid(); E.ars = [A.host, A.kal, v.t === 'sno' ? 1 : A.kall === 1 && A.m >= 10.85 ? .8 : 0, v.t === 'regn' ? 1 : 0]; E.mulet = 'regn dimma sno moln'.includes(v.t) && !kv ? 1 : 0; vlager.typ = v.t; E.sikt = v.t === 'dimma' ? .36 : 1;
+  const A = G.arstid(); E.ars = [A.host, A.kal, v.sno ?? (v.t === 'sno' ? 1 : 0), v.t === 'regn' ? 1 : 0]; E.mulet = 'regn dimma sno moln'.includes(v.t) && !kv ? 1 : 0; vlager.typ = v.t; E.sikt = v.t === 'dimma' ? .36 : 1;
   if (E.mulet) { const g = { regn: .80, dimma: .92, sno: .93, moln: .90 }[v.t]; E.tint = [g, g * 1.01, g * 1.04]; E.fog = { regn: [.62, .67, .72], dimma: [.80, .83, .86], sno: [.86, .89, .93], moln: [.76, .81, .86] }[v.t]; } if (v.t === 'dimma' && kv) E.fog = [.20, .24, .33];
 }
 function dagsljus(m) {
@@ -223,7 +223,7 @@ let stadK = '', stad_ = null, fest = 0, granM = null;
 const gfxSatt = () => { E.px = root.enk ? 1.25 : 2; fig.enkel = vlager.enkel = !!root.enk; };
 function stadsljus() {
   if (match || !G.S) { if (!match) { E.ars = [0, 0, 0, 0]; vlager.typ = ''; E.nt = 0; E.sikt = 1; stad_ = null; } return; } const n = G.next(), dagen = root.dag || !G.S.stat.m, k = [G.club.id, G.S.season, G.S.lg?.r, n?.k, n?.opp?.n, dagen, landK].join('|'); if (k === stadK) return; stadK = k; lifeT = 0; E.tint = [1, 1, 1]; E.fog = [...FOG];
-  const A = G.arstid(), ti = n?.opp ? G.tid(n) : { kv: 0, sen: 0 }, v = n?.opp ? G.vader(n) : { t: 'sol' }, kv = ti.kv && !dagen; vaderljus(dagen ? { t: v.t === 'sno' ? 'sno' : 'sol' } : v, kv); if (dagen) { vlager.typ = ''; E.mulet = 0; E.tint = [1, 1, 1]; E.fog = [...FOG]; } if (E.sikt < 1) E.sikt = .62; if (vlager.typ === 'sno') vlager.typ = ''; // i staden ligger snön bara på marken, så att den inte skymmer
+  const A = G.arstid(), ti = n?.opp ? G.tid(n) : { kv: 0, sen: 0 }, v = G.vader(n, 1), kv = ti.kv && !dagen; vaderljus(dagen ? { t: v.t === 'sno' ? 'sno' : 'sol', sno: v.sno } : v, kv); if (dagen) { vlager.typ = ''; E.mulet = 0; E.tint = [1, 1, 1]; E.fog = [...FOG]; } if (E.sikt < 1) E.sikt = .62; if (vlager.typ === 'sno') vlager.typ = ''; // i staden ligger snön bara på marken, så att den inte skymmer
   if (ti.sen && !dagen && !E.mulet) { E.tint = [1.07, .95, .82]; E.fog = [.95, .80, .66]; } E.nt = kv ? .86 : 0; if (kv) { E.fog = [.075, .10, .19]; E.ar = [arMo[0] + 2, arMo[1] + 2]; }
   stad_ = { A, kv, hem: !!(n?.opp && n.home && !n.neu && !n.fin), sno: E.ars[2] }; E.drop(granM); granM = null; if (A.jul && A.kall) { granM = E.mesh(julgran(), { x: 6.8, z: 15.2 }); }
 }
