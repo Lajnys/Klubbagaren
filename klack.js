@@ -17,13 +17,13 @@ function Klack(liv) {
     },
     get u() { return !k || !k.akt ? 0 : kl(Math.min(k.t * 1.1, (k.d - k.t) * .9)); },
     // Hur mycket av varje duk som är uppe. Före avspark går stegen i tur och ordning, och det sista ligger kvar en stund in i matchen
-    dukar(n) { const d = Array(n).fill(0); if (!k) return d; const t = k.inT || 0, ner = 1 - kl((k.ut - 3.5) * .7); let a = 0; k.prog.forEach((x, i) => { const sist = i === k.prog.length - 1, u = Math.min(kl((t - a) * .95), sist ? ner : kl((a + x.s - t) * 1.7)); if (x.n !== 'flagg') d[x.n] = Math.max(d[x.n], u); else k.fl = u; a += x.s; }); if (k.prog.length && k.prog[0].n !== 'flagg') k.fl = 0; if (k.vepa) d[k.vepa] = k.inT ? kl((t - .5) * 1.1) : 1; if (k.tva && k.akt === 'tva') d[k.tva] = Q.u; k.elden = k.fin ? Math.min(kl((t - k.lang + 3.4) * .9), 1 - kl((k.ut - 4) * .5)) : 0; return d; },
+    dukar(n) { const d = Array(n).fill(0); if (!k) return d; const t = k.inT || 0, ner = 1 - kl((k.ut - 3.5) * .7); let a = 0; k.prog.forEach((x, i) => { const sist = i === k.prog.length - 1, u = Math.min(kl((t - a) * .95), sist ? ner : kl((a + x.s - t) * 1.7)); if (x.n !== 'flagg') d[x.n] = Math.max(d[x.n], u); else k.fl = u; a += x.s; }); if (k.prog.length && k.prog[0].n !== 'flagg') k.fl = 0; if (k.res) d[k.res] = Math.min(kl((t - (k.lang - k.prog.at(-1).s) - 1.1) * .55), ner); if (k.vepa) d[k.vepa] = k.inT ? kl((t - .5) * 1.1) : 1; if (k.tva && k.akt === 'tva') d[k.tva] = Q.u; k.elden = k.fin ? Math.min(kl((t - k.lang + 3.4) * .9), 1 - kl((k.ut - 4) * .5)) : 0; return d; },
     // Hur en person rör sig: [hopp, vridning, sträckning]. zon 1 klacken, 2 bortaklacken, 0 övriga som reser sig vid chanser och mål
     folk(p, T, u, inn) {
       const f = p.r * 6.28; if (p.zon === 2) { const b = kl(k.bort); return [Math.abs(Math.sin(T * (b ? 8 : 4.6) + f * (b ? 1 : .12))) * (b ? .4 * b : k.fest ? 0 : .08), 0, 1 + .15 * b]; }
       if (k.fest) { const e = kl(k.fest * .7); return [Math.abs(Math.sin(T * 7.5 + f)) * (p.zon ? .42 : .24) * e, 0, 1 + .16 * e]; } if (k.tyst) return [0, 0, 1 - .1 * kl(k.tyst) * p.r];
       if (p.zon !== 1) { const c = k.ch * (p.r < .65 ? 1 : .2); return [.05 * c, 0, 1 + .2 * c]; }
-      let y = Math.abs(Math.sin(T * 4.6 + f * .12)) * (inn ? .1 : .07); if (k.akt === 'hopp') y = Math.abs(Math.sin(T * 6.6 + (p.r - .5) * .5)) * .36 * u + y * (1 - u); if (k.akt === 'hals') y *= 1 - u; return [y, k.akt === 'hals' ? Math.sin(T * 1.7 + p.s[1]) * .12 * u : 0, 1 + .12 * k.ch];
+      let y = Math.abs(Math.sin(T * 4.6 + f * .12)) * (inn ? .025 : .07); if (k.akt === 'hopp') y = Math.abs(Math.sin(T * 6.6 + (p.r - .5) * .5)) * .36 * u + y * (1 - u); if (k.akt === 'hals') y *= 1 - u; return [y, k.akt === 'hals' ? Math.sin(T * 1.7 + p.s[1]) * .12 * u : 0, 1 + .12 * k.ch];
     },
     rita(T, P, o) {
       if (!k) return; const u = Q.u, { a, b, g } = k, ut = (p, h) => [p.s[0], p.s[1] + (p.y || 0) + h, p.s[2]], K = k.K ||= P.filter(p => p.zon === 1), B = k.B ||= P.filter(p => p.zon === 2), J = o.enk ? .5 : 1, n0 = K.length;
